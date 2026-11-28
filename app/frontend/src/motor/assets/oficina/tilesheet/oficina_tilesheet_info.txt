@@ -1,0 +1,46 @@
+Tilesheet da oficina (Quebra-Código)
+
+Tamanho do tile : 32 x 32 px
+Margem          : 0 px
+Espaçamento     : 0 px
+Grade           : 8 colunas x 7 linhas (células vazias são transparentes)
+
+id = linha * 8 + coluna (primeiro tile = 0; no Tiled o gid soma o firstgid do tileset)
+  0  Piso    placaCanto
+  1  Piso    placaTopo
+  2  Piso    placaEsquerda
+  3  Piso    placaInterna
+  4  Piso    marcas
+  5  Piso    painel
+  6  Piso    gradePequena
+  7  Piso    perigoMarca
+  8  Piso    gradeNO
+  9  Piso    gradeNE
+ 10  Piso    perigoCantoNO
+ 11  Piso    perigoH
+ 12  Piso    perigoCantoNE
+ 16  Piso    gradeSO
+ 17  Piso    gradeSE
+ 18  Piso    perigoV
+ 19  Piso    perigoCantoSO
+ 20  Piso    perigoCantoSE
+ 24  Parede  paredeTopo  (colide)
+ 25  Parede  paredeTopoJunta  (colide)
+ 26  Parede  paredeTopoLed  (colide)
+ 27  Parede  bordaNorte  (colide)
+ 28  Parede  bordaSul  (colide)
+ 29  Parede  bordaOeste  (colide)
+ 30  Parede  bordaLeste  (colide)
+ 32  Parede  cantoNO  (colide)
+ 33  Parede  cantoNE  (colide)
+ 34  Parede  cantoSO  (colide)
+ 35  Parede  cantoSE  (colide)
+ 36  Parede  bordaOesteLuz  (colide)
+ 37  Parede  bordaLesteLuz  (colide)
+ 38  Parede  bordaSulLuz  (colide)
+ 40  Parede  fachadaSup  (colide)
+ 41  Parede  fachadaLuzSup  (colide)
+ 42  Parede  fachadaPainelSup  (colide)
+ 48  Parede  fachadaInf  (colide)
+ 49  Parede  fachadaLuzInf  (colide)
+ 50  Parede  fachadaPainelInf  (colide)

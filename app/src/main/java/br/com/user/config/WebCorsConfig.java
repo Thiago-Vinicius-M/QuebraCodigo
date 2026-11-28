@@ -1,5 +1,6 @@
 package br.com.user.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -10,17 +11,19 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebCorsConfig implements WebMvcConfigurer {
 
+    /**
+     * Padrão: localhost (dev) + qualquer host/IP (comportamento anterior, inseguro com credenciais).
+     * Restringir por app.cors.allowed-origin-patterns / APP_CORS_ALLOWED_ORIGIN_PATTERNS (lista separada por vírgula).
+     */
+    private final String[] origins;
+
+    public WebCorsConfig(@Value("${app.cors.allowed-origin-patterns:"
+            + "http://localhost:*,http://127.0.0.1:*,http://*:*,https://*:*,http://*,https://*}") String[] origins) {
+        this.origins = origins;
+    }
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        // localhost (dev) + qualquer host/IP na porta da app (VPS, LAN, etc.)
-        String[] origins = {
-                "http://localhost:*",
-                "http://127.0.0.1:*",
-                "http://*:*",
-                "https://*:*",
-                "http://*",
-                "https://*"
-        };
 
         registry.addMapping("/auth/**")
                 .allowedOriginPatterns(origins)

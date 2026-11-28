@@ -61,9 +61,14 @@
             if(ok){
                 msgEl.textContent='Correto! Receita montada.';
                 const base = 90; const eff = Math.max(0, 40 - progEl.value.split('\n').filter(Boolean).length);
-                await Achievements.award({ addPoints: base+eff, addCoins: 5 });
-                scoreEl.textContent = (parseInt(scoreEl.textContent,10)+base+eff);
-                Achievements.toast(`Sanduíche perfeito! +${base+eff} pts`);
+                // O placar só soma o que o servidor confirmou (pode limitar ou recusar, ex.: 429 em acertos seguidos)
+                const r = await Achievements.award({ addPoints: base+eff, addCoins: 5 });
+                if(r && r.ok){
+                    scoreEl.textContent = (parseInt(scoreEl.textContent,10)+r.pontos);
+                    Achievements.toast(`Sanduíche perfeito! +${r.pontos} pts`);
+                }else{
+                    Achievements.toast(Achievements.rejectionMessage ? Achievements.rejectionMessage(r) : 'Pontos não registrados.');
+                }
             }else{
                 msgEl.textContent='Ainda não bate com a receita.';
             }

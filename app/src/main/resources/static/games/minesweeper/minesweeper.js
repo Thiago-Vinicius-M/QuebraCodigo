@@ -126,6 +126,8 @@ function Minesweeper() {
       stopTimer();
       setGameWon(true);
       setMsg({ icon: '🎉', title: 'Você Venceu!', text: `Parabéns! Tempo: ${timeElapsed}s` });
+      const premio = { easy: 60, medium: 150, hard: 280 }[difficulty] || 60;
+      window.Achievements && Achievements.reward(premio, 5, 'Minesweeper: vitória!');
     }
   }, [gameOver, gameWon, grid, firstClick, difficulty, revealedCount, timeElapsed]);
 

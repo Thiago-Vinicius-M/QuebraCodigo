@@ -15,8 +15,12 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    const message = data?.error || "Erro de conexão. Tente novamente.";
-    throw new Error(message);
+    const err = new Error(data?.error || "Erro de conexão. Tente novamente.");
+    // Status e corpo permitem tratar 401/403/404/409/422 sem depender do texto (ex.: cenasPendentes no 422
+    // da conclusão de lição). Falha de rede não chega aqui: o fetch rejeita e err.status fica indefinido.
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
 
   return data;
@@ -63,9 +67,32 @@ export async function me() {
   }
 }
 
+// Falha de rede não impede sair da tela: a navegação para o login acontece de qualquer forma.
+export async function logout() {
+  try {
+    await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });
+  } catch {
+    // ignora
+  }
+}
+
 export function updateProfile(payload) {
   return request("/auth/me", {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+}
+
+// ===== Trilha de missões (card principal da home) e pontos do perfil =====
+
+export function getMissoes() {
+  return request("/api/missoes");
+}
+
+export function iniciarMissao(numero) {
+  return request(`/api/missoes/${numero}/iniciar`, { method: "POST" });
+}
+
+export function getMeusPontos() {
+  return request("/api/pontos/me");
 }

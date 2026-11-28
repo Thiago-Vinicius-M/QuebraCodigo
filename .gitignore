@@ -19,3 +19,5 @@ Thumbs.db
 # Segredos locais (Docker / Supabase)
 .env
 .env.local
+
+node_modules/

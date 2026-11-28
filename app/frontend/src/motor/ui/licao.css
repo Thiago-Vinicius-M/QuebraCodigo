@@ -1,0 +1,360 @@
+/* Interface da lição. Unidade --u = 1 px lógico do jogo (640×360), então tudo escala com o canvas.
+   Paleta da oficina: fundo #060c1e, ciano #30f8f8, roxo #8256e4 / #b28cff, laranja #e8a048, vermelho #ff5a6a. */
+
+.licao-ui {
+  position: fixed;
+  pointer-events: none;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #ecf4ff;
+  user-select: none;
+  --ciano: #30f8f8;
+  --roxo: #b28cff;
+  --fundo: rgba(6, 12, 30, 0.96);
+}
+.licao-ui > * { pointer-events: auto; }
+
+/* ---------------------------------------------------------------- diálogo */
+.licao-dialogo {
+  position: absolute;
+  left: calc(var(--u) * 10);
+  right: calc(var(--u) * 10);
+  bottom: calc(var(--u) * 8);
+  min-height: calc(var(--u) * 50);
+  display: flex;
+  gap: calc(var(--u) * 10);
+  align-items: flex-start;
+  padding: calc(var(--u) * 8) calc(var(--u) * 12);
+  background: var(--fundo);
+  border: calc(var(--u) * 1.5) solid var(--ciano);
+  border-radius: calc(var(--u) * 8);
+  box-shadow: 0 0 calc(var(--u) * 12) rgba(48, 248, 248, 0.45), inset 0 0 calc(var(--u) * 18) rgba(48, 248, 248, 0.08);
+  cursor: pointer;
+  animation: licao-deslizar 280ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.licao-dialogo-lito { border-color: var(--roxo); box-shadow: 0 0 calc(var(--u) * 12) rgba(178, 140, 255, 0.45); }
+.licao-dialogo-narracao { justify-content: center; text-align: center; border-color: #9aa8c0; }
+.licao-retrato {
+  flex: none;
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 40);
+  border-radius: calc(var(--u) * 5);
+  background: #0e1a36;
+  border: calc(var(--u) * 1) solid rgba(48, 248, 248, 0.5);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+.licao-dialogo-lito .licao-retrato { border-color: rgba(178, 140, 255, 0.6); }
+.licao-retrato-sprite { flex: none; image-rendering: pixelated; background-repeat: no-repeat; margin-top: calc(var(--u) * -8); }
+.licao-dialogo-corpo { flex: 1; min-width: 0; }
+.licao-dialogo-nome {
+  display: inline-block;
+  font-weight: 800;
+  font-size: calc(var(--u) * 8);
+  letter-spacing: 0.06em;
+  color: #060c1e;
+  background: var(--ciano);
+  padding: calc(var(--u) * 1) calc(var(--u) * 6);
+  border-radius: calc(var(--u) * 4);
+  margin-bottom: calc(var(--u) * 4);
+}
+.licao-dialogo-lito .licao-dialogo-nome { background: var(--roxo); }
+.licao-dialogo-texto { font-size: calc(var(--u) * 10); line-height: 1.35; min-height: 2.7em; }
+.licao-dialogo-seta {
+  position: absolute;
+  right: calc(var(--u) * 10);
+  bottom: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 7);
+  color: var(--ciano);
+  animation: licao-pulo 700ms ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- terminal */
+.licao-terminal {
+  position: absolute;
+  top: calc(var(--u) * 10);
+  right: calc(var(--u) * 10);
+  width: calc(var(--u) * 232);
+  max-height: calc(var(--u) * 272);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 6);
+  padding-bottom: calc(var(--u) * 8);
+  background: var(--fundo);
+  border: calc(var(--u) * 1.5) solid var(--ciano);
+  border-radius: calc(var(--u) * 8);
+  box-shadow: 0 0 calc(var(--u) * 16) rgba(48, 248, 248, 0.5);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  animation: licao-abrir-terminal 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  transform-origin: left center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(48, 248, 248, 0.5) transparent;
+}
+.licao-terminal::after {
+  /* linhas de varredura discretas, como as telas do cenário */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 calc(var(--u) * 2), rgba(48, 248, 248, 0.035) calc(var(--u) * 2) calc(var(--u) * 3));
+}
+.licao-terminal-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(var(--u) * 4) calc(var(--u) * 8);
+  background: rgba(48, 248, 248, 0.16);
+  color: var(--ciano);
+  font-weight: 700;
+  font-size: calc(var(--u) * 7);
+  letter-spacing: 0.04em;
+}
+.licao-terminal-luzes i {
+  display: inline-block;
+  width: calc(var(--u) * 4);
+  height: calc(var(--u) * 4);
+  border-radius: 50%;
+  background: var(--ciano);
+  margin-left: calc(var(--u) * 2);
+}
+.licao-terminal-luzes i:nth-child(2) { background: #ffe27a; }
+.licao-terminal-luzes i:nth-child(3) { background: #ff5a6a; }
+.licao-terminal-programa, .licao-pecas, .licao-terminal-msg, .licao-saidas, .licao-executar {
+  margin-left: calc(var(--u) * 8);
+  margin-right: calc(var(--u) * 8);
+}
+.licao-terminal-vazio { color: #5a7090; font-size: calc(var(--u) * 8); padding: calc(var(--u) * 4) 0; font-style: italic; }
+.licao-linha {
+  position: relative;
+  /* número | código | ▲▼ | ×  — e as opções do parâmetro na linha de baixo, ocupando tudo */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 10);
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  border-radius: calc(var(--u) * 4);
+  transition: background 120ms;
+}
+.licao-linha-num { color: #6a88aa; width: calc(var(--u) * 8); text-align: right; }
+.licao-linha-cod { min-width: 0; overflow-wrap: anywhere; }
+.licao-linha-exec { grid-column: 3 / 5; }
+.licao-linha-atual {
+  background: var(--ciano);
+  box-shadow: 0 0 calc(var(--u) * 10) var(--ciano);
+}
+.licao-linha-atual, .licao-linha-atual .cod > *, .licao-linha-atual .licao-linha-num { color: #060c1e !important; font-weight: 700; }
+.licao-linha-exec { font-family: "Segoe UI", sans-serif; font-size: calc(var(--u) * 6.5); color: #060c1e; }
+.licao-linha-remover {
+  background: none;
+  border: none;
+  color: #6a88aa;
+  font-size: calc(var(--u) * 10);
+  cursor: pointer;
+  padding: 0 calc(var(--u) * 2);
+}
+.licao-valores { grid-column: 1 / -1; min-width: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding-left: calc(var(--u) * 14); }
+.licao-valor {
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+  border-radius: calc(var(--u) * 4);
+  border: calc(var(--u) * 1) solid #e8a048;
+  background: rgba(232, 160, 72, 0.1);
+  color: #e8a048;
+  font: 700 calc(var(--u) * 9) Consolas, monospace;
+  cursor: pointer;
+}
+.licao-valor-nome { width: auto; padding: 0 calc(var(--u) * 5); border-color: #b28cff; background: rgba(178, 140, 255, 0.1); color: #b28cff; font-size: calc(var(--u) * 8); }
+.licao-valor-nome.licao-valor-ativo { background: #b28cff; box-shadow: 0 0 calc(var(--u) * 6) #b28cff; }
+.licao-linha-ordem { display: inline-flex; flex-direction: column; }
+.licao-linha-ordem button {
+  background: none;
+  border: none;
+  color: #30f8f8;
+  font-size: calc(var(--u) * 6);
+  line-height: 1;
+  padding: 0 calc(var(--u) * 2);
+  cursor: pointer;
+}
+.licao-linha-ordem button:disabled { color: #2a4058; cursor: default; }
+.licao-valor-ativo { background: #e8a048; color: #060c1e; box-shadow: 0 0 calc(var(--u) * 6) #e8a048; }
+.licao-saidas { font-size: calc(var(--u) * 8); }
+.licao-saida-erro { color: #ff5a6a; }
+.licao-saida-ok { color: #6cf0a0; }
+.licao-saida-info { color: #9aa8c0; }
+.licao-terminal-msg { font-family: "Segoe UI", sans-serif; font-size: calc(var(--u) * 7.5); color: #9ab4d4; }
+.licao-pecas { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 4); min-width: 0; }
+.licao-terminal > * { flex: none; }
+.licao-peca {
+  font: calc(var(--u) * 9.5) Consolas, monospace;
+  padding: calc(var(--u) * 4) calc(var(--u) * 8);
+  border-radius: calc(var(--u) * 5);
+  border: calc(var(--u) * 1) solid rgba(48, 248, 248, 0.6);
+  background: rgba(48, 248, 248, 0.08);
+  color: #ecf4ff;
+  cursor: pointer;
+  transition: transform 80ms, background 120ms;
+}
+.licao-peca:hover { background: rgba(48, 248, 248, 0.2); transform: translateY(calc(var(--u) * -1)); }
+.licao-terminal-rodando .licao-linha:not(.licao-linha-atual) { opacity: 0.55; }
+
+.cod-obj { color: var(--ciano); }
+.cod-met { color: #ecf4ff; }
+.cod-pont { color: #96aac8; }
+.cod-num { color: #e8a048; font-weight: 700; }
+.cod-vazio { color: #e8a048; opacity: 0.7; }
+.cod-nome { color: #b28cff; }
+
+/* ---------------------------------------------------------------- botões, cartela, cartões */
+.licao-botao {
+  font: 800 calc(var(--u) * 9) "Segoe UI", sans-serif;
+  letter-spacing: 0.05em;
+  padding: calc(var(--u) * 5) calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 5);
+  border: none;
+  background: var(--ciano);
+  color: #060c1e;
+  cursor: pointer;
+  box-shadow: 0 0 calc(var(--u) * 10) rgba(48, 248, 248, 0.6);
+}
+.licao-botao:disabled { background: #24405a; color: #5a7090; box-shadow: none; cursor: default; }
+/* O botão fica sempre visível no rodapé do terminal, mesmo com a lista rolando. */
+.licao-executar {
+  align-self: flex-start;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  outline: calc(var(--u) * 6) solid rgba(6, 12, 30, 0.96);
+}
+.licao-dica { animation: licao-dica 900ms ease-in-out infinite; }
+
+.licao-cartela {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(ellipse at center, rgba(6, 12, 30, 0.75), rgba(2, 4, 12, 0.95));
+  animation: licao-cartela 2800ms ease-in-out forwards;
+  cursor: pointer;
+}
+.licao-cartela-ato { color: var(--ciano); font-weight: 900; font-size: calc(var(--u) * 11); letter-spacing: 0.12em; text-shadow: 0 0 calc(var(--u) * 8) var(--ciano); }
+.licao-cartela-nome { font-weight: 900; font-size: calc(var(--u) * 22); margin-top: calc(var(--u) * 4); text-align: center; }
+
+.licao-veu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(2, 6, 18, 0.6);
+  animation: licao-surgir 200ms ease-out;
+}
+.licao-cartao {
+  width: calc(var(--u) * 300);
+  padding: calc(var(--u) * 14) calc(var(--u) * 18);
+  background: var(--fundo);
+  border: calc(var(--u) * 1.5) solid var(--roxo);
+  border-radius: calc(var(--u) * 10);
+  box-shadow: 0 0 calc(var(--u) * 20) rgba(178, 140, 255, 0.5);
+  text-align: center;
+}
+.licao-cartao p { font-size: calc(var(--u) * 9.5); line-height: 1.45; color: #c8d6ea; }
+.licao-cartao-rotulo { color: var(--roxo); font-weight: 800; letter-spacing: 0.18em; font-size: calc(var(--u) * 7); }
+.licao-cartao-titulo { font-weight: 900; font-size: calc(var(--u) * 18); margin-top: calc(var(--u) * 2); }
+.licao-resumo { text-align: left; font-size: calc(var(--u) * 8.5); color: #c8d6ea; padding-left: calc(var(--u) * 12); }
+.licao-resumo strong { color: var(--ciano); }
+
+@keyframes licao-surgir { from { opacity: 0; transform: translateY(calc(var(--u) * 4)); } }
+@keyframes licao-abrir-terminal { from { opacity: 0; transform: scale(0.2); } }
+@keyframes licao-pulo { 50% { transform: translateY(calc(var(--u) * 2)); } }
+@keyframes licao-dica { 50% { box-shadow: 0 0 calc(var(--u) * 12) #ffe27a; border-color: #ffe27a; transform: scale(1.08); } }
+@keyframes licao-cartela { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .licao-ui * { animation-duration: 1ms !important; }
+}
+
+/* Código gerado pelo pen drive (ato 2): lista rolando com a linha atual acesa. */
+.licao-gerado { margin: 0 calc(var(--u) * 8); display: flex; flex-direction: column; gap: calc(var(--u) * 4); }
+.licao-gerado-topo { color: #78909c; font-size: calc(var(--u) * 7.5); }
+.licao-gerado-lista { max-height: calc(var(--u) * 150); overflow-y: auto; scrollbar-width: thin; font-size: calc(var(--u) * 7.5); }
+.licao-gerado-linha { white-space: nowrap; padding: calc(var(--u) * 1) calc(var(--u) * 4); border-radius: calc(var(--u) * 3); color: #c8d6ea; }
+.licao-gerado-feita { color: #46607e; }
+.licao-gerado-resumo { font-family: "Segoe UI", sans-serif; font-size: calc(var(--u) * 8); color: #ecf4ff; border-top: 1px solid rgba(48, 248, 248, 0.3); padding-top: calc(var(--u) * 4); }
+.licao-gerado-resumo strong { color: var(--ciano); }
+
+/* Parâmetro "bloco": digita o nome (D4) ou toca no mapa. */
+.licao-bloco-input {
+  width: calc(var(--u) * 44);
+  font: inherit;
+  font-size: calc(var(--u) * 9);
+  text-transform: uppercase;
+  color: #ffb45a;
+  background: rgba(10, 14, 30, 0.9);
+  border: calc(var(--u) * 1) solid #30f8f8;
+  border-radius: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  outline: none;
+}
+.licao-bloco-ou {
+  font-size: calc(var(--u) * 7);
+  opacity: 0.7;
+  align-self: center;
+}
+
+@keyframes licao-deslizar { from { opacity: 0; transform: translateY(calc(var(--u) * 18)); } }
+
+/* Linha de varredura descendo pelo terminal, como num monitor CRT. */
+.licao-terminal { overflow: hidden; }
+.licao-terminal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--u) * 14);
+  top: 0;
+  background: linear-gradient(to bottom, transparent, rgba(48, 248, 248, 0.09), transparent);
+  pointer-events: none;
+  animation: licao-varredura 3.2s linear infinite;
+}
+@keyframes licao-varredura { from { transform: translateY(calc(var(--u) * -14)); } to { transform: translateY(calc(var(--u) * 300)); } }
+
+/* Terminal recolhido (vista geral do mapa): só a linha do comando, pequeno, no canto. */
+.licao-terminal-recolhido { width: auto; max-height: none; padding: calc(var(--u) * 4) calc(var(--u) * 8); }
+.licao-terminal-recolhido > :not(.licao-terminal-programa) { display: none; }
+.licao-terminal-recolhido .licao-linha-remover,
+.licao-terminal-recolhido .licao-linha-ordem,
+.licao-terminal-recolhido .licao-valores,
+.licao-terminal-recolhido .licao-linha-num { display: none; }
+.licao-terminal-recolhido::after { display: none; }
+
+/* ---------------------------------------------------------------- pausa */
+.licao-pausa-botao {
+  position: absolute;
+  top: calc(var(--u) * 8);
+  right: calc(var(--u) * 8);
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+  border-radius: calc(var(--u) * 6);
+  border: calc(var(--u) * 1) solid rgba(48, 248, 248, 0.6);
+  background: rgba(6, 12, 30, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+.licao-pausa-botao i { width: calc(var(--u) * 3); height: calc(var(--u) * 10); border-radius: calc(var(--u) * 1); background: var(--ciano); }
+.licao-pausa-botao:hover { background: rgba(48, 248, 248, 0.15); box-shadow: 0 0 calc(var(--u) * 8) rgba(48, 248, 248, 0.5); }
+.licao-veu-pausa { z-index: 10; background: rgba(2, 6, 18, 0.75); backdrop-filter: blur(3px); }
+.licao-cartao-pausa { width: calc(var(--u) * 220); border-color: var(--ciano); box-shadow: 0 0 calc(var(--u) * 20) rgba(48, 248, 248, 0.4); }
+.licao-pausa-opcoes { display: flex; flex-direction: column; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 10); }
+.licao-botao-secundario { background: transparent; color: var(--ciano); border: calc(var(--u) * 1) solid var(--ciano); box-shadow: none; }
+.licao-botao-secundario:hover { background: rgba(48, 248, 248, 0.12); }
+.licao-pausa-aviso { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 6.5); color: #9ab4d4; }

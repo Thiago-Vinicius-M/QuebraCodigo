@@ -2,8 +2,12 @@ package br.com.user.api;
 
 import br.com.user.model.Usuario;
 import br.com.user.repo.UsuarioRepo;
+import br.com.user.service.AuthService;
+import br.com.user.service.AuthSessionService;
+import br.com.user.web.dto.AuthSetUsernameResult;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -35,13 +39,19 @@ public class AuthController {
     private final JavaMailSender mailSender;
     private static final BCryptPasswordEncoder PASSWORD_ENCODER = new BCryptPasswordEncoder();
     private final String appBaseUrl;
+    private final AuthService authService;
+    private final AuthSessionService sessions;
 
     public AuthController(UsuarioRepo repo,
                           JavaMailSender mailSender,
-                          @Value("${app.base-url:http://localhost:8150}") String appBaseUrl) {
+                          @Value("${app.base-url:http://localhost:8150}") String appBaseUrl,
+                          AuthService authService,
+                          AuthSessionService sessions) {
         this.repo = repo;
         this.mailSender = mailSender;
         this.appBaseUrl = appBaseUrl;
+        this.authService = authService;
+        this.sessions = sessions;
     }
 
     @GetMapping("/me")
@@ -131,33 +141,22 @@ public class AuthController {
     ) {}
 
     @PostMapping("/username")
-    public ResponseEntity<?> setUsername(@RequestBody @Valid UsernameReq req, HttpSession session, HttpServletResponse resp) {
-        String nome = req.username().trim();
-        if (nome.isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "username obrigatório"));
+    public ResponseEntity<?> setUsername(@RequestBody @Valid UsernameReq req, HttpServletRequest request, HttpServletResponse resp) {
+        // Fluxo legado de convidado: não abre sessão em contas com senha ou ADMIN (ver AuthService.setUsername)
+        Usuario u;
+        switch (authService.setUsername(req.username().trim())) {
+            case AuthSetUsernameResult.Success s -> u = s.usuario();
+            case AuthSetUsernameResult.BadRequest b -> { return ResponseEntity.badRequest().body(Map.of("error", b.message())); }
+            case AuthSetUsernameResult.Unauthorized n -> { return ResponseEntity.status(401).body(Map.of("error", n.message())); }
         }
 
-        Usuario u = repo.findByNome(nome).orElseGet(() -> {
-            Usuario novo = new Usuario();
-            novo.setNome(nome);
-            novo.setEmail(nome.toLowerCase() + "@example.local");
-            return repo.save(novo);
-        });
-
-        session.setAttribute("username", u.getNome());
-        session.setAttribute("userId", u.getId());
-
-        Cookie c = new Cookie("username", u.getNome());
-        c.setHttpOnly(false);
-        c.setPath("/");
-        c.setMaxAge((int) Duration.ofDays(30).getSeconds());
-        resp.addCookie(c);
+        sessions.establishSession(u, request, resp);
 
         return ResponseEntity.ok(Map.of("id", u.getId(), "username", u.getNome()));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody @Valid LoginReq req, HttpSession session, HttpServletResponse resp) {
+    public ResponseEntity<?> login(@RequestBody @Valid LoginReq req, HttpServletRequest request, HttpServletResponse resp) {
         String nome = req.usuario().trim();
         String senha = req.senha();
 
@@ -174,19 +173,19 @@ public class AuthController {
             return ResponseEntity.status(401).body(Map.of("error", "Usuário ou senha inválidos"));
         }
 
-        session.setAttribute("username", u.getNome());
-        session.setAttribute("userId", u.getId());
         u.setResetToken(null);
         u.setResetTokenExpiraEm(null);
         repo.save(u);
-
-        Cookie c = new Cookie("username", u.getNome());
-        c.setHttpOnly(false);
-        c.setPath("/");
-        c.setMaxAge((int) Duration.ofDays(30).getSeconds());
-        resp.addCookie(c);
+        sessions.establishSession(u, request, resp);
 
         return ResponseEntity.ok(Map.of("id", u.getId(), "username", u.getNome()));
+    }
+
+    /** Encerra a sessão no servidor (antes o "Sair" só navegava para o login e a sessão continuava válida). */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse resp) {
+        sessions.invalidateSession(request.getSession(false), resp);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/forgot-password")
@@ -251,7 +250,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody @Valid RegisterReq req, HttpSession session, HttpServletResponse resp) {
+    public ResponseEntity<?> register(@RequestBody @Valid RegisterReq req, HttpServletRequest request, HttpServletResponse resp) {
         String nome = req.usuario().trim();
         String emailNorm = req.email().trim().toLowerCase(Locale.ROOT);
         String senha = req.senha();
@@ -281,14 +280,7 @@ public class AuthController {
 
         novo = repo.save(novo);
 
-        session.setAttribute("username", novo.getNome());
-        session.setAttribute("userId", novo.getId());
-
-        Cookie c = new Cookie("username", novo.getNome());
-        c.setHttpOnly(false);
-        c.setPath("/");
-        c.setMaxAge((int) Duration.ofDays(30).getSeconds());
-        resp.addCookie(c);
+        sessions.establishSession(novo, request, resp);
 
         return ResponseEntity.ok(Map.of("id", novo.getId(), "username", novo.getNome()));
     }

@@ -1,0 +1,107 @@
+{
+  "fase": 7,
+  "titulo": "Misturando tudo",
+  "conceito": [
+    "Agora as peças se juntam: NÃO, E, OU e SE...ENTÃO na mesma expressão.",
+    "Resolva de dentro para fora: primeiro as comparações, depois os NÃO e, por fim, o que estiver ligando os parênteses.",
+    "É assim que o computador avalia a condição de um \"if\" de verdade, passo a passo."
+  ],
+  "exemplo": {
+    "afirmacao": "(3 > 1) E NÃO (2 == 5)",
+    "resposta": true,
+    "porque": "3 > 1 é verdadeiro. 2 == 5 é falso, então NÃO (2 == 5) é verdadeiro. Verdadeiro E verdadeiro = verdadeiro."
+  },
+  "afirmacoes": [
+    {
+      "q": "((2 > 1) E (3 > 5)) OU (4 == 4)",
+      "a": true,
+      "e": "(2 > 1) E (3 > 5) dá falso, mas 4 == 4 é verdadeiro. Falso OU verdadeiro = verdadeiro."
+    },
+    {
+      "q": "(2 > 1) E ((3 > 5) OU (4 == 4))",
+      "a": true,
+      "e": "(3 > 5) OU (4 == 4) dá verdadeiro. Verdadeiro E verdadeiro = verdadeiro."
+    },
+    {
+      "q": "NÃO ((1 == 1) OU (2 == 3))",
+      "a": false,
+      "e": "(1 == 1) OU (2 == 3) dá verdadeiro. O NÃO inverte: falso."
+    },
+    {
+      "q": "NÃO (1 == 1) OU (2 == 3)",
+      "a": false,
+      "e": "Aqui o NÃO pega só o primeiro parêntese: falso OU falso = falso."
+    },
+    {
+      "q": "((5 > 2) OU (1 > 2)) E (0 == 1)",
+      "a": false,
+      "e": "O OU dá verdadeiro, mas 0 == 1 é falso. Verdadeiro E falso = falso."
+    },
+    {
+      "q": "SE ((2 > 1) E (3 > 2)) ENTÃO (1 > 5)",
+      "a": false,
+      "e": "A condição (verdadeiro E verdadeiro) vale, mas 1 > 5 é falso: promessa quebrada, falso."
+    },
+    {
+      "q": "SE ((2 > 1) E (3 > 9)) ENTÃO (1 > 5)",
+      "a": true,
+      "e": "A condição dá falso (3 > 9 é falso), então o SE...ENTÃO é verdadeiro."
+    },
+    {
+      "q": "NÃO (4 > 2) OU NÃO (6 < 1)",
+      "a": true,
+      "e": "NÃO (4 > 2) é falso; 6 < 1 é falso, então NÃO (6 < 1) é verdadeiro. Falso OU verdadeiro = verdadeiro."
+    },
+    {
+      "q": "!(3 == 3) && (5 > 1)",
+      "a": false,
+      "e": "!(3 == 3) é falso. Falso && qualquer coisa = falso."
+    },
+    {
+      "q": "(7 != 2) && ((1 > 4) || (8 >= 8))",
+      "a": true,
+      "e": "7 != 2 é verdadeiro; (1 > 4) || (8 >= 8) dá verdadeiro. Verdadeiro && verdadeiro = verdadeiro."
+    },
+    {
+      "q": "(P E NÃO P) é sempre falso, seja P verdadeiro ou falso.",
+      "a": true,
+      "e": "P e NÃO P têm sempre valores opostos, então nunca são verdadeiros juntos: o E é sempre falso."
+    },
+    {
+      "q": "(P OU NÃO P) pode ser falso.",
+      "a": false,
+      "e": "Um dos dois, P ou NÃO P, é sempre verdadeiro. Então o OU é sempre verdadeiro, nunca falso."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual é o resultado de  NÃO ((1 == 1) E (2 > 3))?",
+      "opcoes": [
+        "Verdadeiro",
+        "Falso"
+      ],
+      "a": "Verdadeiro",
+      "e": "(1 == 1) E (2 > 3) dá falso; o NÃO inverte para verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "idade = 15. Qual condição é verdadeira?",
+      "opcoes": [
+        "(idade > 18) OU (idade < 10)",
+        "(idade >= 12) E (idade <= 17)",
+        "NÃO (idade == 15)"
+      ],
+      "a": "(idade >= 12) E (idade <= 17)",
+      "e": "15 >= 12 e 15 <= 17 valem os dois, então o E é verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "O jogo libera a fase SE (pontos >= 100) E NÃO (vidas == 0). Com 120 pontos e 0 vidas, libera?",
+      "opcoes": [
+        "Sim",
+        "Não"
+      ],
+      "a": "Não",
+      "e": "pontos >= 100 vale, mas vidas == 0 também vale, então NÃO (vidas == 0) é falso. Verdadeiro E falso = falso."
+    }
+  ]
+}

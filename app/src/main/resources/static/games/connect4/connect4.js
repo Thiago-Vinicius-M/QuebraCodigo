@@ -1,6 +1,7 @@
 window.Achievements = window.Achievements || {
   syncUser: async () => {},
   award: async () => {},
+  reward: async () => {},
   toast: () => {}
 };
 
@@ -92,8 +93,7 @@ function Connect4() {
     setOverlay({ title, message });
 
     if (w === 1) {
-      await Achievements.award({ addPoints: 140, addCoins: 7 });
-      Achievements.toast('Connect 4: vitória! +140 pts');
+      await Achievements.reward(140, 7, 'Connect 4: vitória!');
     }
   }, []);
 

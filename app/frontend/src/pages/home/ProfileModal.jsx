@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { me, updateProfile } from "../../lib/api.js";
+import { getMeusPontos, me, updateProfile } from "../../lib/api.js";
 
 export default function ProfileModal({ open, onClose, onUsernameChange }) {
   const [nome, setNome] = useState("");
@@ -8,6 +8,7 @@ export default function ProfileModal({ open, onClose, onUsernameChange }) {
   const [msg, setMsg] = useState("");
   const [msgType, setMsgType] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [pontos, setPontos] = useState(null);
 
   useEffect(() => {
     if (!open) return;
@@ -20,6 +21,7 @@ export default function ProfileModal({ open, onClose, onUsernameChange }) {
         setNovaSenha("");
       }
     });
+    getMeusPontos().then(setPontos).catch(() => setPontos(null));
   }, [open]);
 
   async function handleSubmit(e) {
@@ -60,6 +62,20 @@ export default function ProfileModal({ open, onClose, onUsernameChange }) {
             &times;
           </button>
         </div>
+        {pontos && (
+          <div className="profile-points" aria-label="Seus pontos">
+            <div className="profile-points-total">
+              <strong>{pontos.total}</strong>
+              <span>pontos conquistados</span>
+            </div>
+            <ul className="profile-points-list">
+              <li><span>Missões</span><b>{pontos.missoes}</b></li>
+              <li><span>Jogos</span><b>{pontos.jogos}</b></li>
+              <li><span>Cursos</span><b>{pontos.cursos}</b></li>
+              {pontos.outros > 0 && <li><span>Anteriores</span><b>{pontos.outros}</b></li>}
+            </ul>
+          </div>
+        )}
         <form className="profile-form" onSubmit={handleSubmit}>
           <label className="profile-field">
             <span>Nome de usuário</span>

@@ -1,0 +1,32 @@
+<TextureAtlas imagePath="oficina_spritesheet.png">
+	<SubTexture name="oficinaDecoracao_banqueta.png" x="136" y="424" width="32" height="32"/>
+	<SubTexture name="oficinaDecoracao_caixaAzul.png" x="102" y="424" width="32" height="32"/>
+	<SubTexture name="oficinaDecoracao_caixaGrande.png" x="198" y="358" width="64" height="64"/>
+	<SubTexture name="oficinaDecoracao_caixaLaranja.png" x="68" y="424" width="32" height="32"/>
+	<SubTexture name="oficinaDecoracao_extintor.png" x="466" y="358" width="32" height="64"/>
+	<SubTexture name="oficinaDecoracao_planta.png" x="264" y="358" width="64" height="64"/>
+	<SubTexture name="oficinaEquipamento_armarioDuplo.png" x="356" y="0" width="96" height="128"/>
+	<SubTexture name="oficinaEquipamento_bancadaFerramentas.png" x="0" y="162" width="160" height="96"/>
+	<SubTexture name="oficinaEquipamento_bancadaPecas.png" x="294" y="260" width="96" height="64"/>
+	<SubTexture name="oficinaEquipamento_carrinhoFerramentas.png" x="66" y="358" width="64" height="64"/>
+	<SubTexture name="oficinaEquipamento_estacaoRecarga.png" x="0" y="358" width="64" height="64"/>
+	<SubTexture name="oficinaEquipamento_gaveteiroVermelho.png" x="432" y="358" width="32" height="64"/>
+	<SubTexture name="oficinaEquipamento_maquinaGerador.png" x="194" y="0" width="160" height="160"/>
+	<SubTexture name="oficinaEquipamento_mesaCentro.png" x="132" y="358" width="64" height="64"/>
+	<SubTexture name="oficinaEquipamento_mesaTerminal_desligada.png" x="0" y="260" width="96" height="96"/>
+	<SubTexture name="oficinaEquipamento_mesaTerminal.png" x="390" y="162" width="96" height="96"/>
+	<SubTexture name="oficinaEquipamento_plataformaMontagem.png" x="0" y="0" width="192" height="160"/>
+	<SubTexture name="oficinaEquipamento_prateleira.png" x="162" y="162" width="128" height="96"/>
+	<SubTexture name="oficinaEquipamento_sofa.png" x="98" y="260" width="64" height="96"/>
+	<SubTexture name="oficinaEquipamento_terminalPedestal_desligado.png" x="398" y="358" width="32" height="64"/>
+	<SubTexture name="oficinaEquipamento_terminalPedestal.png" x="364" y="358" width="32" height="64"/>
+	<SubTexture name="oficinaEstrutura_exaustorDuplo.png" x="164" y="260" width="128" height="64"/>
+	<SubTexture name="oficinaEstrutura_pilarLuz.png" x="330" y="358" width="32" height="64"/>
+	<SubTexture name="oficinaEstrutura_porta.png" x="292" y="162" width="96" height="96"/>
+	<SubTexture name="oficinaEstrutura_ventiladorCanto.png" x="392" y="260" width="64" height="64"/>
+	<SubTexture name="oficinaIluminacao_indicadorStatus.png" x="238" y="424" width="32" height="32"/>
+	<SubTexture name="oficinaIluminacao_luminariaParede_desligada.png" x="204" y="424" width="32" height="32"/>
+	<SubTexture name="oficinaIluminacao_luminariaParede.png" x="170" y="424" width="32" height="32"/>
+	<SubTexture name="oficinaIluminacao_painelLuz_desligado.png" x="34" y="424" width="32" height="64"/>
+	<SubTexture name="oficinaIluminacao_painelLuz.png" x="0" y="424" width="32" height="64"/>
+</TextureAtlas>

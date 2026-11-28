@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { me } from "../../lib/api.js";
+import { logout, me } from "../../lib/api.js";
 import { useExitNavigation } from "../../lib/useExitNavigation.js";
 import { loadSettings, saveSettings, SETTINGS_DEFAULTS } from "../../lib/settings.js";
 import Sidebar from "./Sidebar.jsx";
 import ProfileModal from "./ProfileModal.jsx";
 import SettingsModal from "./SettingsModal.jsx";
+import LessonCard from "./LessonCard.jsx";
 
 // Duração de ".fade-out"/".zoom-out"/".slide-right-out" em css/animate.css —
 // mesmo delay usado no listener global de saída da index.html original.
@@ -71,8 +72,10 @@ export default function HomePage() {
     });
   }
 
-  function handleSair(e) {
+  async function handleSair(e) {
     e.preventDefault();
+    // Encerra a sessão no servidor; antes só navegava e a sessão continuava válida.
+    await logout();
     goTo("/login.html");
   }
 
@@ -113,33 +116,7 @@ export default function HomePage() {
               Bem vindo, <t>{username}</t>
             </span>
 
-            <section className={`welcome-section fade-in${exiting ? " fade-out" : ""}`}>
-              <img src="/img/home/iconeLicao.png" alt="Lição" className="zoom-blur delay-1" />
-              <div className="lesson-info">
-                <h2 className="zoom-blur delay-1">
-                  <span>Lição 2</span> - Lógica
-                </h2>
-                <p className="zoom-blur delay-2">Verdadeiro ou falso?</p>
-
-                <a1 className="zoom-blur delay-2">
-                  Dê um superpoder para o seu cérebro! Nossa academia de lógica é o lugar para treinar a
-                  sua mente de um jeito muito legal. <br />
-                  Falso ou Verdadeiro? <br />
-                  Pense rápido e responda para passar de fase. Quanto mais você joga, mais rápido você
-                  aprende a desvendar todos os segredos da lógica.
-                  <br /> Vamos lá, o seu QI vai agradecer!
-                </a1>
-
-                <footer>
-                  <div className="progress-container zoom-blur delay-3">
-                    <div className="progress-bar" style={{ width: "60%" }}></div>
-                  </div>
-                  <button type="button" className={`continue-button zoom-blur delay-3${exiting ? " zoom-out" : ""}`}>
-                    Continuar
-                  </button>
-                </footer>
-              </div>
-            </section>
+            <LessonCard exiting={exiting} goTo={goTo} />
 
             <section className={`cards-section fade-in${exiting ? " fade-out" : ""}`}>
               <h2 className="zoom-blur delay-1">Jogos</h2>

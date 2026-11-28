@@ -1,0 +1,22 @@
+Spritesheet do protagonista (Quebra-Código)
+
+Quadro       : 32 x 48 px (os pés ficam na linha 44; o corpo de colisão é só a área dos pés)
+Margem       : 0 px
+Espaçamento  : 0 px
+Grade        : 16 colunas x 3 linhas
+Carregar com : this.load.spritesheet(chave, url, { frameWidth: 32, frameHeight: 48 })
+Esquerda     : quadros de "lado" com flipX
+
+Quadros (índice = linha * 16 + coluna):
+  0-3   baixo  parado
+  4-7   baixo  andando
+  8-11  baixo  interagindo
+ 12-15  baixo  surpreso
+ 16-19  cima   parado
+ 20-23  cima   andando
+ 24-27  cima   interagindo
+ 28-31  cima   surpreso
+ 32-35  lado   parado
+ 36-39  lado   andando
+ 40-43  lado   interagindo
+ 44-47  lado   surpreso

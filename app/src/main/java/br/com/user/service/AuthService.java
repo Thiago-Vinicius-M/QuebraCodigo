@@ -1,6 +1,7 @@
 package br.com.user.service;
 
 import br.com.user.model.Usuario;
+import br.com.user.model.enums.Role;
 import br.com.user.repo.UsuarioRepo;
 import br.com.user.web.dto.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -64,13 +65,20 @@ public class AuthService {
         if (nome.isEmpty()) {
             return new AuthSetUsernameResult.BadRequest("username obrigatório");
         }
-        Usuario u = repo.findByNome(nome).orElseGet(() -> {
-            Usuario novo = new Usuario();
-            novo.setNome(nome);
-            novo.setEmail(nome.toLowerCase() + "@example.local");
-            return repo.save(novo);
-        });
-        return new AuthSetUsernameResult.Success(u);
+        Optional<Usuario> existente = repo.findByNome(nome);
+        if (existente.isPresent()) {
+            Usuario u = existente.get();
+            // Entrar só pelo nome vale apenas para contas de convidado (sem senha e sem papel ADMIN).
+            boolean temSenha = u.getSenhaHash() != null && !u.getSenhaHash().isBlank();
+            if (temSenha || u.getRole() != Role.USER) {
+                return new AuthSetUsernameResult.Unauthorized("Esta conta exige login com senha");
+            }
+            return new AuthSetUsernameResult.Success(u);
+        }
+        Usuario novo = new Usuario();
+        novo.setNome(nome);
+        novo.setEmail(nome.toLowerCase() + "@example.local");
+        return new AuthSetUsernameResult.Success(repo.save(novo));
     }
 
     public AuthLoginResult login(String usuario, String senha) {

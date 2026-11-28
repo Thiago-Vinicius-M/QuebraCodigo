@@ -1,6 +1,7 @@
 window.Achievements = window.Achievements || {
   syncUser: async () => {},
   award: async () => {},
+  reward: async () => {},
   toast: () => {}
 };
 
@@ -155,7 +156,7 @@ function Sudoku() {
 
     if (!hasConflict && !newBoard.includes(0)) {
       setShowWin(true);
-      Achievements.toast('Sudoku concluído!');
+      Achievements.reward(150, 8, 'Sudoku concluído!');
     } else {
       setMsg('');
     }

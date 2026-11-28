@@ -1,0 +1,1991 @@
+{
+ "compressionlevel": -1,
+ "height": 12,
+ "infinite": false,
+ "nextlayerid": 5,
+ "nextobjectid": 21,
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "tiledversion": "1.11.0",
+ "tileheight": 32,
+ "tilewidth": 32,
+ "type": "map",
+ "version": "1.10",
+ "width": 20,
+ "tilesets": [
+  {
+   "columns": 8,
+   "firstgid": 1,
+   "image": "../../oficina/tilesheet/oficina_tilesheet.png",
+   "imageheight": 224,
+   "imagewidth": 256,
+   "margin": 0,
+   "name": "oficina_tilesheet",
+   "spacing": 0,
+   "tilecount": 56,
+   "tileheight": 32,
+   "tilewidth": 32,
+   "tiles": [
+    {
+     "id": 0,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "placaCanto"
+      }
+     ]
+    },
+    {
+     "id": 1,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "placaTopo"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "placaEsquerda"
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "placaInterna"
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "marcas"
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "painel"
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "gradePequena"
+      }
+     ]
+    },
+    {
+     "id": 7,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoMarca"
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "gradeNO"
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "gradeNE"
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoCantoNO"
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoH"
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoCantoNE"
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "gradeSO"
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "gradeSE"
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoV"
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoCantoSO"
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "properties": [
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "perigoCantoSE"
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "paredeTopo"
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "paredeTopoJunta"
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "paredeTopoLed"
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaNorte"
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaSul"
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaOeste"
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaLeste"
+      }
+     ]
+    },
+    {
+     "id": 32,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "cantoNO"
+      }
+     ]
+    },
+    {
+     "id": 33,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "cantoNE"
+      }
+     ]
+    },
+    {
+     "id": 34,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "cantoSO"
+      }
+     ]
+    },
+    {
+     "id": 35,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "cantoSE"
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaOesteLuz"
+      }
+     ]
+    },
+    {
+     "id": 37,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaLesteLuz"
+      }
+     ]
+    },
+    {
+     "id": 38,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bordaSulLuz"
+      }
+     ]
+    },
+    {
+     "id": 40,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "fachadaSup"
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "fachadaLuzSup"
+      }
+     ]
+    },
+    {
+     "id": 42,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "fachadaPainelSup"
+      }
+     ]
+    },
+    {
+     "id": 48,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "fachadaInf"
+      }
+     ]
+    },
+    {
+     "id": 49,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "fachadaLuzInf"
+      }
+     ]
+    },
+    {
+     "id": 50,
+     "properties": [
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "fachadaPainelInf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "columns": 0,
+   "firstgid": 57,
+   "grid": {
+    "height": 1,
+    "orientation": "orthogonal",
+    "width": 1
+   },
+   "margin": 0,
+   "name": "oficina_objetos",
+   "spacing": 0,
+   "tilecount": 30,
+   "tileheight": 160,
+   "tilewidth": 192,
+   "tiles": [
+    {
+     "id": 0,
+     "image": "../../oficina/png/estrutura/oficinaEstrutura_porta.png",
+     "imageheight": 96,
+     "imagewidth": 96,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Estrutura"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "porta"
+      }
+     ]
+    },
+    {
+     "id": 1,
+     "image": "../../oficina/png/estrutura/oficinaEstrutura_pilarLuz.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Estrutura"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "pilarLuz"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "image": "../../oficina/png/estrutura/oficinaEstrutura_exaustorDuplo.png",
+     "imageheight": 64,
+     "imagewidth": 128,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Estrutura"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "exaustorDuplo"
+      }
+     ]
+    },
+    {
+     "id": 3,
+     "image": "../../oficina/png/estrutura/oficinaEstrutura_ventiladorCanto.png",
+     "imageheight": 64,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Estrutura"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "ventiladorCanto"
+      }
+     ]
+    },
+    {
+     "id": 4,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_bancadaFerramentas.png",
+     "imageheight": 96,
+     "imagewidth": 160,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bancadaFerramentas"
+      }
+     ]
+    },
+    {
+     "id": 5,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_mesaTerminal.png",
+     "imageheight": 96,
+     "imagewidth": 96,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "mesaTerminal"
+      }
+     ]
+    },
+    {
+     "id": 6,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_mesaTerminal_desligada.png",
+     "imageheight": 96,
+     "imagewidth": 96,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "mesaTerminal_desligada"
+      }
+     ]
+    },
+    {
+     "id": 7,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_terminalPedestal.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "terminalPedestal"
+      }
+     ]
+    },
+    {
+     "id": 8,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_terminalPedestal_desligado.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "terminalPedestal_desligado"
+      }
+     ]
+    },
+    {
+     "id": 9,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_armarioDuplo.png",
+     "imageheight": 128,
+     "imagewidth": 96,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "armarioDuplo"
+      }
+     ]
+    },
+    {
+     "id": 10,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_gaveteiroVermelho.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "gaveteiroVermelho"
+      }
+     ]
+    },
+    {
+     "id": 11,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_maquinaGerador.png",
+     "imageheight": 160,
+     "imagewidth": 160,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "maquinaGerador"
+      }
+     ]
+    },
+    {
+     "id": 12,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_estacaoRecarga.png",
+     "imageheight": 64,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "estacaoRecarga"
+      }
+     ]
+    },
+    {
+     "id": 13,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_plataformaMontagem.png",
+     "imageheight": 160,
+     "imagewidth": 192,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "plataformaMontagem"
+      }
+     ]
+    },
+    {
+     "id": 14,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_prateleira.png",
+     "imageheight": 96,
+     "imagewidth": 128,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "prateleira"
+      }
+     ]
+    },
+    {
+     "id": 15,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_carrinhoFerramentas.png",
+     "imageheight": 64,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "carrinhoFerramentas"
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_bancadaPecas.png",
+     "imageheight": 64,
+     "imagewidth": 96,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "bancadaPecas"
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_sofa.png",
+     "imageheight": 96,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "sofa"
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "image": "../../oficina/png/equipamento/oficinaEquipamento_mesaCentro.png",
+     "imageheight": 64,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Equipamento"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "mesaCentro"
+      }
+     ]
+    },
+    {
+     "id": 19,
+     "image": "../../oficina/png/decoracao/oficinaDecoracao_caixaLaranja.png",
+     "imageheight": 32,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Decoracao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "caixaLaranja"
+      }
+     ]
+    },
+    {
+     "id": 20,
+     "image": "../../oficina/png/decoracao/oficinaDecoracao_caixaAzul.png",
+     "imageheight": 32,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Decoracao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "caixaAzul"
+      }
+     ]
+    },
+    {
+     "id": 21,
+     "image": "../../oficina/png/decoracao/oficinaDecoracao_caixaGrande.png",
+     "imageheight": 64,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Decoracao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "caixaGrande"
+      }
+     ]
+    },
+    {
+     "id": 22,
+     "image": "../../oficina/png/decoracao/oficinaDecoracao_extintor.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Decoracao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "extintor"
+      }
+     ]
+    },
+    {
+     "id": 23,
+     "image": "../../oficina/png/decoracao/oficinaDecoracao_planta.png",
+     "imageheight": 64,
+     "imagewidth": 64,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Decoracao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "planta"
+      }
+     ]
+    },
+    {
+     "id": 24,
+     "image": "../../oficina/png/decoracao/oficinaDecoracao_banqueta.png",
+     "imageheight": 32,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Decoracao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "banqueta"
+      }
+     ]
+    },
+    {
+     "id": 25,
+     "image": "../../oficina/png/iluminacao/oficinaIluminacao_painelLuz.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Iluminacao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "painelLuz"
+      }
+     ]
+    },
+    {
+     "id": 26,
+     "image": "../../oficina/png/iluminacao/oficinaIluminacao_painelLuz_desligado.png",
+     "imageheight": 64,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Iluminacao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "painelLuz_desligado"
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "image": "../../oficina/png/iluminacao/oficinaIluminacao_luminariaParede.png",
+     "imageheight": 32,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Iluminacao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "luminariaParede"
+      }
+     ]
+    },
+    {
+     "id": 28,
+     "image": "../../oficina/png/iluminacao/oficinaIluminacao_luminariaParede_desligada.png",
+     "imageheight": 32,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Iluminacao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "luminariaParede_desligada"
+      }
+     ]
+    },
+    {
+     "id": 29,
+     "image": "../../oficina/png/iluminacao/oficinaIluminacao_indicadorStatus.png",
+     "imageheight": 32,
+     "imagewidth": 32,
+     "properties": [
+      {
+       "name": "categoria",
+       "type": "string",
+       "value": "Iluminacao"
+      },
+      {
+       "name": "colide",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "nome",
+       "type": "string",
+       "value": "indicadorStatus"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layers": [
+  {
+   "data": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2,
+    0,
+    0,
+    0,
+    0,
+    3,
+    4,
+    5,
+    3,
+    4,
+    4,
+    3,
+    4,
+    3,
+    4,
+    4,
+    3,
+    4,
+    4,
+    3,
+    4,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    0,
+    0,
+    0,
+    0,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    9,
+    10,
+    4,
+    3,
+    4,
+    3,
+    0,
+    0,
+    0,
+    0,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    3,
+    4,
+    17,
+    18,
+    4,
+    3,
+    4,
+    3,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "height": 12,
+   "id": 1,
+   "name": "chao",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 20,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "data": [
+    26,
+    25,
+    25,
+    25,
+    25,
+    25,
+    26,
+    25,
+    25,
+    25,
+    25,
+    27,
+    26,
+    25,
+    25,
+    25,
+    25,
+    25,
+    26,
+    25,
+    25,
+    33,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    34,
+    25,
+    25,
+    30,
+    41,
+    41,
+    42,
+    41,
+    41,
+    41,
+    41,
+    41,
+    43,
+    42,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    31,
+    27,
+    25,
+    30,
+    49,
+    49,
+    50,
+    49,
+    49,
+    49,
+    49,
+    49,
+    51,
+    50,
+    49,
+    49,
+    49,
+    49,
+    49,
+    49,
+    31,
+    25,
+    25,
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    31,
+    25,
+    25,
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    31,
+    26,
+    26,
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    31,
+    25,
+    25,
+    37,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    38,
+    25,
+    25,
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    31,
+    25,
+    25,
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    31,
+    25,
+    25,
+    35,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    39,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    29,
+    36,
+    25,
+    27,
+    26,
+    25,
+    25,
+    25,
+    25,
+    25,
+    26,
+    25,
+    25,
+    25,
+    27,
+    25,
+    26,
+    25,
+    25,
+    25,
+    25,
+    25,
+    26
+   ],
+   "height": 12,
+   "id": 2,
+   "name": "paredes",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 20,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "topdown",
+   "id": 3,
+   "name": "objetos",
+   "objects": [
+    {
+     "gid": 57,
+     "height": 96,
+     "id": 1,
+     "name": "porta",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 96,
+     "x": 256,
+     "y": 128
+    },
+    {
+     "gid": 58,
+     "height": 64,
+     "id": 2,
+     "name": "pilarLuz",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 224,
+     "y": 128
+    },
+    {
+     "gid": 58,
+     "height": 64,
+     "id": 3,
+     "name": "pilarLuz",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 352,
+     "y": 128
+    },
+    {
+     "gid": 84,
+     "height": 32,
+     "id": 4,
+     "name": "luminariaParede",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 128,
+     "y": 96
+    },
+    {
+     "gid": 84,
+     "height": 32,
+     "id": 5,
+     "name": "luminariaParede",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 480,
+     "y": 96
+    },
+    {
+     "gid": 71,
+     "height": 96,
+     "id": 6,
+     "name": "prateleira",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 128,
+     "x": 432,
+     "y": 160
+    },
+    {
+     "gid": 79,
+     "height": 64,
+     "id": 7,
+     "name": "extintor",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 392,
+     "y": 160
+    },
+    {
+     "gid": 80,
+     "height": 64,
+     "id": 8,
+     "name": "planta",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 64,
+     "x": 64,
+     "y": 176
+    },
+    {
+     "gid": 82,
+     "height": 64,
+     "id": 9,
+     "name": "painelLuz",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 64,
+     "y": 288
+    },
+    {
+     "gid": 66,
+     "height": 128,
+     "id": 10,
+     "name": "armarioDuplo",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 96,
+     "x": 96,
+     "y": 192
+    },
+    {
+     "gid": 69,
+     "height": 64,
+     "id": 11,
+     "name": "estacaoRecarga",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 64,
+     "x": 272,
+     "y": 304
+    },
+    {
+     "gid": 78,
+     "height": 64,
+     "id": 12,
+     "name": "caixaGrande",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 64,
+     "x": 496,
+     "y": 320
+    },
+    {
+     "gid": 77,
+     "height": 32,
+     "id": 13,
+     "name": "caixaAzul",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 464,
+     "y": 320
+    },
+    {
+     "gid": 76,
+     "height": 32,
+     "id": 14,
+     "name": "caixaLaranja",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 528,
+     "y": 256
+    },
+    {
+     "gid": 65,
+     "height": 64,
+     "id": 15,
+     "name": "terminalPedestal_desligado",
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 32,
+     "x": 544,
+     "y": 224
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "draworder": "topdown",
+   "id": 4,
+   "name": "marcadores",
+   "objects": [
+    {
+     "height": 0,
+     "id": 16,
+     "name": "spawn_byte",
+     "point": true,
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 0,
+     "x": 304,
+     "y": 272
+    },
+    {
+     "height": 0,
+     "id": 17,
+     "name": "porta_frente",
+     "point": true,
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 0,
+     "x": 304,
+     "y": 144
+    },
+    {
+     "height": 0,
+     "id": 18,
+     "name": "lito_entrada",
+     "point": true,
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 0,
+     "x": 304,
+     "y": 112
+    },
+    {
+     "height": 0,
+     "id": 19,
+     "name": "lito_tropeco",
+     "point": true,
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 0,
+     "x": 304,
+     "y": 236
+    },
+    {
+     "height": 0,
+     "id": 20,
+     "name": "lito_terminal",
+     "point": true,
+     "rotation": 0,
+     "type": "",
+     "visible": true,
+     "width": 0,
+     "x": 240,
+     "y": 286
+    }
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ]
+}

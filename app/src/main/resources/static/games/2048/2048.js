@@ -166,7 +166,11 @@ function Game2048() {
     if (state === 'won' && !won) {
       setWon(true);
       setMsg({ type: 'won', title: 'Você Venceu! 🎉', text: `Parabéns! Pontuação: ${newScore}` });
+      window.Achievements && Achievements.reward(250, 10, '2048: vitória!');
     } else if (state === 'over') {
+      // Partida perdida também rende pontos, proporcionais à pontuação (1 pt a cada 100, até 100)
+      const pts = Math.min(100, Math.floor(newScore / 100));
+      if (pts > 0 && window.Achievements) Achievements.reward(pts, 0, '2048:');
       setMsg({ type: 'over', title: 'Game Over!', text: `Pontuação final: ${newScore}` });
     }
   }, [msg, tiles, score, bestScore, won]);

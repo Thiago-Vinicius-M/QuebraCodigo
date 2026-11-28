@@ -1,0 +1,45 @@
+/* Fontes do projeto (servidas junto com o build, sem Google Fonts):
+   - Fredoka: títulos, botões e nomes de cards (arredondada, divertida)
+   - Nunito: textos, campos e descrições (legível em tamanho pequeno)
+   Importado pelo main.jsx de cada página (home, login, cadastro, senha). */
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/nunito";
+
+:root {
+    --fonte-titulo: "Fredoka Variable", "Fredoka", "Segoe UI", sans-serif;
+    --fonte-texto: "Nunito Variable", "Nunito", "Segoe UI", sans-serif;
+}
+
+body,
+input,
+textarea,
+select {
+    font-family: var(--fonte-texto);
+}
+
+h1,
+h2,
+h3,
+button,
+.fonte-titulo,
+/* home: saudação, etiquetas e números da trilha, nomes dos cards e itens da sidebar */
+.content > span,
+.trilha-tag,
+.trilha-pontos,
+.trilha-pct,
+.trilha-concluida,
+.card-button p,
+.side-rotulo,
+/* login / cadastro / senha */
+.welcome-title,
+.form-title {
+    font-family: var(--fonte-titulo);
+}
+
+/* Fredoka vai até 700: títulos usam o peso máximo dela */
+h1,
+.welcome-title,
+.form-title,
+.trilha-titulo {
+    font-weight: 700;
+}

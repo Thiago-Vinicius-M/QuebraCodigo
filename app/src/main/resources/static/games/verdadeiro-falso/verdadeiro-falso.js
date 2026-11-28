@@ -1,4 +1,9 @@
 (function () {
+    // Com ?missao=2 a página vira a Lição 2 (licao.js); este script cuida só do jogo livre.
+    if (window.Achievements && typeof Achievements.mission === "function") {
+        const m = Achievements.mission();
+        if (m && m.numero === 2) return;
+    }
     const modeSel = document.getElementById("vfMode");
     const qEl = document.getElementById("vfQ");
     const expEl = document.getElementById("vfExplain");
@@ -9,6 +14,10 @@
     const btnFalse = document.getElementById("btnFalse");
     const btnNext = document.getElementById("btnNext");
     const POINTS_PER_HIT = 10;
+    // Aberto pela trilha da home (?missao=2): a lição termina ao chegar em MISSION_GOAL acertos.
+    const missao = window.Achievements && typeof Achievements.mission === "function" ? Achievements.mission() : null;
+    const MISSION_GOAL = 8;
+    let missionDone = false;
 
     let timer = null;
     let start = 0;
@@ -144,8 +153,16 @@
             hits++;
             points += POINTS_PER_HIT;
             renderStats();
+            renderMissionTag();
             expEl.className = "vf-explain vf-ok";
             expEl.textContent = "✔ " + (current.eOk || "Correto!");
+            if (missao && !missionDone) {
+                if (hits >= MISSION_GOAL) {
+                    finishMission();
+                    return;
+                }
+                missao.progresso((hits / MISSION_GOAL) * 100);
+            }
         } else {
             expEl.className = "vf-explain vf-bad";
             expEl.textContent = "✖ " + (current.eBad || current.eOk || "Resposta incorreta.");
@@ -153,6 +170,34 @@
 
         btnNext.hidden = false;
         btnNext.focus();
+    }
+
+    function renderMissionTag() {
+        const tag = document.querySelector(".vf-lesson-tag");
+        if (tag && missao) tag.textContent = "Lição " + missao.numero + " · Lógica — acerte " + MISSION_GOAL + " (" + Math.min(hits, MISSION_GOAL) + "/" + MISSION_GOAL + ")";
+    }
+
+    async function finishMission() {
+        missionDone = true;
+        clearInterval(timer);
+        timerRunning = false;
+        setAnswerEnabled(false);
+        btnNext.hidden = true;
+        renderMissionTag();
+        const r = await missao.concluir();
+        let msg = "🎉 Lição concluída! Você acertou " + MISSION_GOAL + " afirmações.";
+        if (!r.ok) msg += " " + Achievements.rejectionMessage(r);
+        else if (r.pontos > 0) msg += " +" + r.pontos + " pts no seu perfil.";
+        else msg += " (Lição refeita: os pontos já tinham sido ganhos.)";
+        expEl.className = "vf-explain vf-ok";
+        expEl.textContent = msg;
+        const voltar = document.createElement("a");
+        voltar.href = "../../index.html";
+        voltar.className = "vf-next vf-back-home";
+        voltar.textContent = "Voltar para a home";
+        voltar.style.display = "inline-block";
+        voltar.style.textDecoration = "none";
+        expEl.after(voltar);
     }
 
     async function endCompetitive() {
@@ -163,13 +208,20 @@
         expEl.className = "vf-explain";
         const msg = "Tempo esgotado! Acertos: " + hits + " · Pontos: " + points;
         if (window.Achievements && typeof Achievements.award === "function") {
-            await Achievements.award({ addPoints: points, addCoins: Math.floor(hits / 5) });
-            Achievements.toast("Competitivo: +" + points + " pts");
+            // Só anuncia os pontos que o servidor confirmou (pode limitar ou recusar, ex.: 401/429)
+            const r = await Achievements.award({ addPoints: points, addCoins: Math.floor(hits / 5), game: "verdadeiro-falso" });
+            if (r && r.ok) {
+                Achievements.toast("Competitivo: +" + r.pontos + " pts");
+            } else if (typeof Achievements.rejectionMessage === "function") {
+                Achievements.toast(Achievements.rejectionMessage(r));
+            }
         }
         expEl.textContent = msg;
     }
 
     function reset() {
+        missionDone = false;
+        document.querySelectorAll(".vf-back-home").forEach((el) => el.remove());
         clearInterval(timer);
         timer = null;
         timerRunning = false;
@@ -180,6 +232,7 @@
         remaining = 60;
         timeEl.textContent = competitive ? "00:60" : "00:00";
         renderStats();
+        renderMissionTag();
         next();
     }
 

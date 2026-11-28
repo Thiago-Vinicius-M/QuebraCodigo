@@ -40,8 +40,8 @@
     async function endCompetitive(){
         clearInterval(timer);
         const base = hits*10;
-        await Achievements.award({ addPoints: base, addCoins: Math.floor(hits/5) });
-        Achievements.toast(`Competitivo: +${base} pts`);
+        const r = await Achievements.award({ addPoints: base, addCoins: Math.floor(hits/5) });
+        Achievements.toast(r && r.ok ? `Competitivo: +${r.pontos} pts` : Achievements.rejectionMessage(r));
     }
     function reset(){
         clearInterval(timer); hits=0; hitsEl.textContent=0;

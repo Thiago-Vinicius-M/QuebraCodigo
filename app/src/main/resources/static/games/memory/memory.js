@@ -1,6 +1,7 @@
 window.Achievements = window.Achievements || {
   syncUser: async () => {},
   award: async () => {},
+  reward: async () => {},
   toast: () => {}
 };
 
@@ -110,8 +111,7 @@ function MemoryGame() {
               const total = cols * rows;
               const base = total <= 16 ? 80 : total <= 20 ? 110 : 140;
               const bonus = Math.max(0, 60 - Math.floor(sec / 5));
-              Achievements.award({ addPoints: base + bonus, addCoins: 6 });
-              Achievements.toast(`Memória concluída! +${base + bonus} pts`);
+              Achievements.reward(base + bonus, 6, 'Memória concluída!');
               setShowWin(true);
             }
             return nm;

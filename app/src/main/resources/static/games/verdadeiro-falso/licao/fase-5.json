@@ -1,0 +1,109 @@
+{
+  "fase": 5,
+  "titulo": "OU: basta uma valer",
+  "conceito": [
+    "O OU também junta duas afirmações, mas é mais tranquilo: basta UMA ser verdadeira para o resultado ser verdadeiro.",
+    "Ele só é falso quando as duas partes são falsas.",
+    "Se as duas forem verdadeiras, o OU continua verdadeiro. Em programação ele aparece como || (ou \"or\")."
+  ],
+  "exemplo": {
+    "afirmacao": "(2 > 9) OU (4 == 4)",
+    "resposta": true,
+    "porque": "2 > 9 é falso, mas 4 == 4 é verdadeiro. Uma parte verdadeira já basta para o OU."
+  },
+  "afirmacoes": [
+    {
+      "q": "(3 > 1) OU (5 == 8)",
+      "a": true,
+      "e": "3 > 1 é verdadeiro. Uma parte verdadeira basta: verdadeiro."
+    },
+    {
+      "q": "(1 > 3) OU (8 == 5)",
+      "a": false,
+      "e": "As duas partes são falsas, então o OU é falso."
+    },
+    {
+      "q": "(6 == 6) OU (2 < 4)",
+      "a": true,
+      "e": "As duas são verdadeiras, e o OU continua verdadeiro."
+    },
+    {
+      "q": "O gelo é quente OU peixes vivem na água.",
+      "a": true,
+      "e": "\"Peixes vivem na água\" é verdadeiro, então o OU é verdadeiro."
+    },
+    {
+      "q": "Uma semana tem 10 dias OU o Brasil fica na Europa.",
+      "a": false,
+      "e": "As duas frases são falsas, então o OU é falso."
+    },
+    {
+      "q": "(0 > 5) || (7 != 7)",
+      "a": false,
+      "e": "|| é o OU. 0 > 5 é falso e 7 != 7 é falso: falso."
+    },
+    {
+      "q": "(0 > 5) || (9 >= 2)",
+      "a": true,
+      "e": "|| é o OU. 9 >= 2 é verdadeiro, então o resultado é verdadeiro."
+    },
+    {
+      "q": "Gatos têm quatro patas OU o céu é verde.",
+      "a": true,
+      "e": "\"Gatos têm quatro patas\" é verdadeiro: basta uma."
+    },
+    {
+      "q": "(4 < 2) OU (3 == 4)",
+      "a": false,
+      "e": "4 < 2 é falso e 3 == 4 é falso: nenhuma vale, falso."
+    },
+    {
+      "q": "NÃO (2 == 2) OU (5 > 1)",
+      "a": true,
+      "e": "NÃO (2 == 2) é falso, mas 5 > 1 é verdadeiro. Uma basta: verdadeiro."
+    },
+    {
+      "q": "(10 < 1) OU NÃO (3 > 8)",
+      "a": true,
+      "e": "3 > 8 é falso, então NÃO (3 > 8) é verdadeiro. Uma basta: verdadeiro."
+    },
+    {
+      "q": "Um triângulo tem quatro lados OU bananas maduras são azuis.",
+      "a": false,
+      "e": "As duas frases são falsas: falso."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual expressão com OU é falsa?",
+      "opcoes": [
+        "(2 > 1) OU (0 > 3)",
+        "(1 == 2) OU (3 < 1)",
+        "(5 != 5) OU (4 >= 4)"
+      ],
+      "a": "(1 == 2) OU (3 < 1)",
+      "e": "O OU só é falso quando as duas partes são falsas: 1 == 2 e 3 < 1."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Complete para ficar verdadeiro:  (3 > 9) OU (6 __ 6)",
+      "opcoes": [
+        "<",
+        "!=",
+        ">="
+      ],
+      "a": ">=",
+      "e": "3 > 9 é falso, então a segunda parte precisa valer: 6 >= 6."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Ganha desconto quem é estudante OU tem mais de 60 anos. Quem NÃO ganha?",
+      "opcoes": [
+        "Davi, 15 anos, estudante",
+        "Elza, 70 anos",
+        "Fábio, 30 anos, trabalha"
+      ],
+      "a": "Fábio, 30 anos, trabalha",
+      "e": "Fábio não é estudante nem tem mais de 60: as duas partes do OU são falsas."
+    }
+  ]
+}

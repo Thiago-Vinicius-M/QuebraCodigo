@@ -1,0 +1,109 @@
+{
+  "fase": 4,
+  "titulo": "E: as duas precisam valer",
+  "conceito": [
+    "O E junta duas afirmações. O resultado só é verdadeiro quando as DUAS são verdadeiras.",
+    "Basta uma ser falsa para o E inteiro ficar falso.",
+    "Em programação o E costuma aparecer como && (ou \"and\")."
+  ],
+  "exemplo": {
+    "afirmacao": "(5 > 3) E (2 == 2)",
+    "resposta": true,
+    "porque": "5 > 3 é verdadeiro e 2 == 2 é verdadeiro. As duas valem, então o E é verdadeiro."
+  },
+  "afirmacoes": [
+    {
+      "q": "(4 > 1) E (3 == 3)",
+      "a": true,
+      "e": "4 > 1 é verdadeiro e 3 == 3 é verdadeiro: as duas valem, verdadeiro."
+    },
+    {
+      "q": "(4 > 1) E (3 == 5)",
+      "a": false,
+      "e": "3 == 5 é falso. Com uma parte falsa, o E inteiro é falso."
+    },
+    {
+      "q": "(2 > 9) E (1 < 5)",
+      "a": false,
+      "e": "2 > 9 é falso. Basta uma falsa para o E ser falso."
+    },
+    {
+      "q": "(2 > 9) E (8 < 1)",
+      "a": false,
+      "e": "As duas partes são falsas, então o E é falso."
+    },
+    {
+      "q": "Gatos têm quatro patas E o sol nasce de manhã.",
+      "a": true,
+      "e": "As duas frases são verdadeiras, então o E é verdadeiro."
+    },
+    {
+      "q": "Peixes vivem na água E o gelo é quente.",
+      "a": false,
+      "e": "\"O gelo é quente\" é falso, então o E é falso."
+    },
+    {
+      "q": "(10 != 3) E (6 >= 6)",
+      "a": true,
+      "e": "10 != 3 é verdadeiro e 6 >= 6 é verdadeiro: verdadeiro."
+    },
+    {
+      "q": "(7 == 7) && (0 > 1)",
+      "a": false,
+      "e": "&& é o E. 0 > 1 é falso, então o resultado é falso."
+    },
+    {
+      "q": "(1 < 2) && (2 < 3)",
+      "a": true,
+      "e": "&& é o E. As duas comparações são verdadeiras: verdadeiro."
+    },
+    {
+      "q": "Um dia tem 24 horas E uma semana tem 7 dias.",
+      "a": true,
+      "e": "As duas frases são verdadeiras: verdadeiro."
+    },
+    {
+      "q": "(5 == 5) E NÃO (3 > 1)",
+      "a": false,
+      "e": "3 > 1 é verdadeiro, então NÃO (3 > 1) é falso. Com uma parte falsa, o E é falso."
+    },
+    {
+      "q": "Bananas maduras são amarelas E um triângulo tem quatro lados.",
+      "a": false,
+      "e": "Triângulo tem três lados. Uma parte falsa deixa o E falso."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual expressão com E é verdadeira?",
+      "opcoes": [
+        "(1 < 2) E (5 == 6)",
+        "(3 > 1) E (4 != 2)",
+        "(0 > 1) E (2 == 2)"
+      ],
+      "a": "(3 > 1) E (4 != 2)",
+      "e": "Só nela as duas partes são verdadeiras."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Complete para ficar verdadeiro:  (8 > 3) E (2 __ 2)",
+      "opcoes": [
+        "==",
+        "!=",
+        "<"
+      ],
+      "a": "==",
+      "e": "8 > 3 já vale; para o E ser verdadeiro, 2 __ 2 também precisa valer: 2 == 2."
+    },
+    {
+      "tipo": "escolha",
+      "q": "A porta abre SE você tem a chave E sabe a senha. Quem entra?",
+      "opcoes": [
+        "Ana: tem a chave, esqueceu a senha",
+        "Bia: tem a chave e sabe a senha",
+        "Caio: sabe a senha, perdeu a chave"
+      ],
+      "a": "Bia: tem a chave e sabe a senha",
+      "e": "Com E, as duas condições precisam valer. Só a Bia tem as duas."
+    }
+  ]
+}

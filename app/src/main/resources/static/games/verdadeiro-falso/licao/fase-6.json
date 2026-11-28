@@ -1,0 +1,109 @@
+{
+  "fase": 6,
+  "titulo": "SE... ENTÃO: uma promessa",
+  "conceito": [
+    "\"SE A ENTÃO B\" é como uma promessa: \"se chover, eu levo o guarda-chuva\".",
+    "A promessa só é quebrada (falsa) quando A acontece e B não acontece. Em todos os outros casos ela é verdadeira.",
+    "Se A não acontece, a promessa não foi testada, então continua valendo. É a mesma ideia do \"if\" da programação."
+  ],
+  "exemplo": {
+    "afirmacao": "SE (5 > 3) ENTÃO (1 == 2)",
+    "resposta": false,
+    "porque": "5 > 3 é verdadeiro, mas 1 == 2 é falso. A condição aconteceu e o resultado não: promessa quebrada."
+  },
+  "afirmacoes": [
+    {
+      "q": "SE (2 == 2) ENTÃO (4 > 1)",
+      "a": true,
+      "e": "A condição 2 == 2 vale e 4 > 1 também vale: promessa cumprida, verdadeiro."
+    },
+    {
+      "q": "SE (3 > 1) ENTÃO (0 > 5)",
+      "a": false,
+      "e": "3 > 1 vale, mas 0 > 5 não: promessa quebrada, falso."
+    },
+    {
+      "q": "SE (1 > 9) ENTÃO (0 > 5)",
+      "a": true,
+      "e": "1 > 9 é falso: a condição não aconteceu, então a promessa não foi quebrada. Verdadeiro."
+    },
+    {
+      "q": "SE (4 != 1) ENTÃO (9 < 3)",
+      "a": false,
+      "e": "4 != 1 é verdadeiro, mas 9 < 3 é falso: promessa quebrada, falso."
+    },
+    {
+      "q": "SE choveu ENTÃO levei guarda-chuva. Choveu e eu levei o guarda-chuva.",
+      "a": true,
+      "e": "A condição aconteceu e a promessa foi cumprida: verdadeiro."
+    },
+    {
+      "q": "SE choveu ENTÃO levei guarda-chuva. Choveu e eu NÃO levei o guarda-chuva.",
+      "a": false,
+      "e": "Choveu e o guarda-chuva ficou em casa: é o único jeito de quebrar a promessa. Falso."
+    },
+    {
+      "q": "SE choveu ENTÃO levei guarda-chuva. Não choveu e eu não levei.",
+      "a": true,
+      "e": "Não choveu, então a promessa nem foi testada: continua verdadeira."
+    },
+    {
+      "q": "SE choveu ENTÃO levei guarda-chuva. Não choveu, mas eu levei mesmo assim.",
+      "a": true,
+      "e": "A promessa só fala do que acontece quando chove. Levar sem chuva não a quebra: verdadeiro."
+    },
+    {
+      "q": "SE (um ano tem 12 meses) ENTÃO (o gelo é quente)",
+      "a": false,
+      "e": "A condição é verdadeira e o resultado é falso: promessa quebrada, falso."
+    },
+    {
+      "q": "SE (o céu é verde) ENTÃO (gatos têm quatro patas)",
+      "a": true,
+      "e": "A condição é falsa, então a promessa não foi quebrada: verdadeiro."
+    },
+    {
+      "q": "SE (6 != 6) ENTÃO (3 < 1)",
+      "a": true,
+      "e": "6 != 6 é falso. Com a condição falsa, o SE...ENTÃO é verdadeiro."
+    },
+    {
+      "q": "SE (7 >= 7) ENTÃO (2 + 2 == 5)",
+      "a": false,
+      "e": "7 >= 7 vale, mas 2 + 2 dá 4, não 5: promessa quebrada, falso."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Promessa: SE fizer sol ENTÃO vou à praia. Em qual caso ela foi quebrada?",
+      "opcoes": [
+        "Fez sol e fui à praia",
+        "Fez sol e fiquei em casa",
+        "Choveu e fiquei em casa"
+      ],
+      "a": "Fez sol e fiquei em casa",
+      "e": "A promessa só quebra quando a condição acontece (sol) e o resultado não (praia)."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual SE...ENTÃO é falso?",
+      "opcoes": [
+        "SE (2 > 5) ENTÃO (1 == 0)",
+        "SE (3 == 3) ENTÃO (4 < 1)",
+        "SE (1 < 2) ENTÃO (2 < 3)"
+      ],
+      "a": "SE (3 == 3) ENTÃO (4 < 1)",
+      "e": "3 == 3 vale, mas 4 < 1 não: condição verdadeira com resultado falso."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Num programa: SE nota >= 6 ENTÃO mostra \"Aprovado\". A nota é 7. O que aparece?",
+      "opcoes": [
+        "Aprovado",
+        "Nada",
+        "Reprovado"
+      ],
+      "a": "Aprovado",
+      "e": "7 >= 6 é verdadeiro, então o programa executa o ENTÃO e mostra \"Aprovado\"."
+    }
+  ]
+}

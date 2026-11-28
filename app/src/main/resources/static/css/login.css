@@ -15,7 +15,7 @@ html, body {
 }
 
 body {
-  font-family: 'Roboto', 'Sofia Sans', sans-serif;
+  font-family: var(--fonte-texto, 'Nunito', sans-serif);
   color: #fff;
   background: linear-gradient(
           180deg,
@@ -135,6 +135,8 @@ body {
   width: 20px;
   height: 20px;
   opacity: 0.9;
+  /* ícones (usuário e cadeado) são pretos no PNG: deixa brancos */
+  filter: brightness(0) invert(1);
 }
 
 .input-box input {
@@ -291,4 +293,16 @@ a.forgot-btn {
     max-width: 300px;
     height: 40px;
   }
+}
+/* Sugestões do navegador (autofill): sem o retângulo branco/azul, texto continua branco */
+.input-box input:-webkit-autofill,
+.input-box input:-webkit-autofill:hover,
+.input-box input:-webkit-autofill:focus,
+.input-box input:-webkit-autofill:active,
+.input-box input:autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
 }

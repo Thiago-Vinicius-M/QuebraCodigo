@@ -5,6 +5,78 @@
 
 const API = "/api";
 
+/* Cursos com conteúdo didático próprio em courses/conteudo/<codigo>.js (blocos: texto, exemplos,
+   notas, tabelas, vídeos, quiz). Para estender a outro curso, crie o arquivo e acrescente o código aqui. */
+const CURSOS_RICOS = ["python", "javascript", "typescript", "html", "java", "cpp"];
+
+async function getRichLessons(codigo) {
+  if (!CURSOS_RICOS.includes(codigo)) return null;
+  try {
+    const mod = await import(`../courses/conteudo/${codigo}.js`);
+    return Array.isArray(mod.default) && mod.default.length ? mod.default.map((l, i) => ({ ...l, ordem: i + 1 })) : null;
+  } catch (e) {
+    console.warn("[curso] conteúdo didático indisponível:", e);
+    return null;
+  }
+}
+
+const NOTA_ROTULO = { dica: "Dica", atencao: "Atenção", curiosidade: "Você sabia?" };
+
+/** URL de vídeo → iframe (YouTube/Vimeo) ou <video> (arquivo). */
+function videoHtml(url, titulo) {
+  const u = String(url || "");
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  const vm = u.match(/vimeo\.com\/(\d+)/);
+  const t = escapeHtml(titulo || "Vídeo da lição");
+  let midia;
+  if (yt) midia = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${t}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  else if (vm) midia = `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="${t}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  else midia = `<video src="${escapeHtml(u)}" controls preload="metadata"></video>`;
+  return `<figure class="rc-video"><div class="rc-video-frame">${midia}</div>${titulo ? `<figcaption>${t}</figcaption>` : ""}</figure>`;
+}
+
+/** Desenha os blocos de uma lição didática. Textos com HTML vêm do arquivo do próprio curso (confiável). */
+function renderBlocos(blocos, lang) {
+  let nSub = 0;
+  return blocos.map((b) => {
+    switch (b.t) {
+      case "p": return `<p>${b.html}</p>`;
+      case "h": return `<h3 class="rc-sub" id="sec-${++nSub}">${escapeHtml(b.texto)}</h3>`;
+      case "codigo": return exampleBlock(lang, b.codigo, b.titulo || "Exemplo", b.saida, b.entradas);
+      case "experimente": return tryItBlock(lang, b.inicial, b.titulo || "Experimente você mesmo", false, b.codigo, b.saida,
+        { exige: b.exige, entradas: b.entradas });
+      case "nota": return `<aside class="rc-nota rc-nota--${escapeHtml(b.tipo || "dica")}"><strong>${NOTA_ROTULO[b.tipo] || "Nota"}</strong><div>${b.html}</div></aside>`;
+      case "lista": return `<ul class="rc-lista">${b.itens.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+      case "tabela": return `<div class="rc-tabela-wrap"><table class="rc-tabela"><thead><tr>${b.cab.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${
+        b.linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      case "video": return videoHtml(b.url, b.titulo);
+      case "quiz": return `<div class="rc-quiz" data-certa="${Number(b.a)}"><div class="rc-quiz-rotulo">Teste rápido</div><p class="rc-quiz-q">${escapeHtml(b.q)}</p>
+        <div class="rc-quiz-opcoes">${b.opcoes.map((o, i) => `<button type="button" data-i="${i}">${escapeHtml(o)}</button>`).join("")}</div>
+        <p class="rc-quiz-e" hidden>${escapeHtml(b.e || "")}</p></div>`;
+      case "resumo": return `<section class="rc-resumo"><h3>Resumo da lição</h3><ul>${b.itens.map((i) => `<li>${i}</li>`).join("")}</ul></section>`;
+      default: return "";
+    }
+  }).join("");
+}
+
+function bindQuizzes(container) {
+  container.querySelectorAll(".rc-quiz").forEach((q) => {
+    const certa = Number(q.dataset.certa);
+    q.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (q.classList.contains("respondido")) return;
+        const ok = Number(btn.dataset.i) === certa;
+        q.classList.add("respondido", ok ? "acertou" : "errou");
+        btn.classList.add(ok ? "certa" : "errada");
+        q.querySelector(`button[data-i="${certa}"]`).classList.add("certa");
+        const e = q.querySelector(".rc-quiz-e");
+        e.textContent = (ok ? "Isso mesmo! " : "Não foi dessa vez. ") + e.textContent;
+        e.hidden = false;
+      });
+    });
+  });
+}
+
 /* Conteúdo padrão por linguagem (uso sem backend) */
 const FALLBACK_COURSES = {
   python: { id: "fallback-python", codigo: "python", titulo: "Curso de Python", descricao: "Aprenda Python do zero, passo a passo." },
@@ -127,12 +199,14 @@ const EXPECTED_OUTPUTS = {
 let expectedSnippetSeq = 0;
 const EXPECTED_SNIPPETS = {};
 
-function registerExpectedSnippet(expectedCode, expectedOutput) {
+function registerExpectedSnippet(expectedCode, expectedOutput, extra) {
   expectedSnippetSeq += 1;
   const key = `exp_${expectedSnippetSeq}`;
   EXPECTED_SNIPPETS[key] = {
     code: expectedCode || "",
     output: expectedOutput || "",
+    exige: (extra && extra.exige) || [],       // trechos que o código precisa conter (ex.: "for")
+    entradas: (extra && extra.entradas) || [], // respostas simuladas para input()
   };
   return key;
 }
@@ -173,15 +247,17 @@ function isPlaceholderOnly(code, lang) {
 }
 
 /** Gera um bloco "Experimente você mesmo": textarea editável + Executar. Se startEmpty, não vem com a resposta. */
-function tryItBlock(lang, initialCode, title, startEmpty, expectedCode, expectedOutput) {
+function tryItBlock(lang, initialCode, title, startEmpty, expectedCode, expectedOutput, extra) {
   const code = startEmpty ? getPlaceholder(lang) : (initialCode || getExampleCode(lang, "try"));
   const codeEscaped = escapeHtml(code);
   const t = title || "Experimente você mesmo";
-  const expectedKey = registerExpectedSnippet(expectedCode, expectedOutput);
+  const expectedKey = registerExpectedSnippet(expectedCode, expectedOutput, extra);
+  const entradas = (extra && extra.entradas) || [];
   return `
     <div class="course-try-block">
       <div class="course-example-title">${escapeHtml(t)}</div>
-      <textarea class="course-code-editor course-try-editor" data-lang="${escapeHtml(lang)}" data-expected-key="${escapeHtml(expectedKey)}" rows="6" placeholder="${escapeHtml(getPlaceholder(lang))}">${codeEscaped}</textarea>
+      ${entradas.length ? `<div class="py-entradas">Entrada digitada no teste: <code>${entradas.map(escapeHtml).join("</code>, <code>")}</code></div>` : ""}
+      <textarea class="course-code-editor course-try-editor" data-lang="${escapeHtml(lang)}" data-expected-key="${escapeHtml(expectedKey)}" spellcheck="false" rows="${Math.max(6, String(code).split("\n").length + 3)}" placeholder="${escapeHtml(getPlaceholder(lang))}">${codeEscaped}</textarea>
       <div class="course-exercise-actions">
         <button type="button" class="course-run-btn" data-run-try>Executar</button>
       </div>
@@ -190,13 +266,13 @@ function tryItBlock(lang, initialCode, title, startEmpty, expectedCode, expected
 }
 
 /** Gera um bloco de exemplo (código fixo + Executar) */
-function exampleBlock(lang, code, title, expectedOutput) {
+function exampleBlock(lang, code, title, expectedOutput, entradas) {
   const t = title || "Exemplo";
   return `
     <div class="course-example">
       <div class="course-example-title">${escapeHtml(t)}</div>
       <div class="course-code" data-lang="${escapeHtml(lang)}">${escapeHtml(code)}</div>
-      <button type="button" class="course-run-btn" data-run-inline data-expected-output="${escapeHtml(expectedOutput || "")}">Executar</button>
+      <button type="button" class="course-run-btn" data-run-inline data-expected-output="${escapeHtml(expectedOutput || "")}" data-entradas="${escapeHtml(JSON.stringify(entradas || []))}">Executar</button>
       <div class="course-output" data-output></div>
     </div>`;
 }
@@ -583,7 +659,302 @@ function validateStudentCode(code, lang, expectedCode, expectedOutput) {
   };
 }
 
+/**
+ * Exercícios vindos da API: a correção é feita no servidor (o gabarito não chega ao navegador).
+ * O código é sempre enviado; JS/TS rodam aqui para mostrar erros e também enviam a saída obtida.
+ * As regras por linguagem são as mesmas de antes e ficam no servidor (ExercicioService).
+ */
+async function submitExerciseAnswer(exercicioId, code, lang) {
+  if (!normalizeCode(code)) {
+    return { ok: false, output: "Digite algum código antes de executar.", error: true };
+  }
+  if (isPlaceholderOnly(code, lang)) {
+    return {
+      ok: false,
+      output:
+        "Substitua o texto de exemplo (placeholder) pelo código da lição. O que está na caixa ainda é só a dica inicial, não uma resposta.",
+      error: true,
+    };
+  }
+
+  const runsInBrowser = lang === "javascript" || lang === "typescript";
+  let ranOutput = "";
+  if (runsInBrowser) {
+    const ran = runCodeInBrowser(code, lang);
+    if (ran.error) {
+      const loc = ran.errorLine ? ` (linha ${ran.errorLine}${ran.errorColumn ? `, coluna ${ran.errorColumn}` : ""})` : "";
+      return { ok: false, output: `${ran.output}${loc}`, error: true };
+    }
+    ranOutput = ran.output || "";
+  }
+
+  let data;
+  try {
+    const r = await fetch(`${API}/exercicios/${encodeURIComponent(exercicioId)}/responder`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(runsInBrowser ? { resposta: code, saida: ranOutput } : { resposta: code }),
+    });
+    if (r.status === 401) {
+      return { ok: false, output: "Sua sessão expirou. Entre novamente para validar a resposta.", error: true };
+    }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    data = await r.json();
+  } catch (_) {
+    return { ok: false, output: "Não foi possível validar a resposta agora. Tente novamente.", error: true };
+  }
+
+  if (data.correto) {
+    // Como antes: no acerto mostra a saída esperada da etapa (o servidor só a envia nesse caso)
+    const out = data.saida || (runsInBrowser ? ranOutput : data.mensagem);
+    return { ok: true, output: out || "(sem saída a exibir)", error: false };
+  }
+  const detail = runsInBrowser ? `\n\nSaída obtida com seu código:\n${ranOutput}` : "";
+  return { ok: false, output: `${data.mensagem || "Resposta incorreta."}${detail}`, error: true };
+}
+
+/* ============== Python de verdade no navegador (Pyodide num Web Worker) ============== */
+const PY_LIMITE_MS = 10000; // mais que isso = provável laço infinito: o worker é reiniciado
+let pyWorker = null, pyPronto = null, pySeq = 0;
+const pyPendentes = new Map();
+
+function iniciarPython() {
+  if (pyWorker) return pyPronto;
+  pyWorker = new Worker("../js/py-worker.js");
+  pyPronto = new Promise((ok, falha) => {
+    pyWorker.onmessage = ({ data }) => {
+      if (data.tipo === "pronto") return ok();
+      if (data.tipo === "falhou") return falha(new Error(data.error));
+      const p = pyPendentes.get(data.id);
+      if (p) { pyPendentes.delete(data.id); p(data); }
+    };
+    pyWorker.onerror = (e) => falha(e);
+  });
+  return pyPronto;
+}
+
+function reiniciarPython() {
+  if (pyWorker) pyWorker.terminate();
+  pyWorker = null;
+  pyPendentes.clear();
+}
+
+/** Roda o código e devolve { ok, stdout, error, line }. */
+async function rodarPython(code, entradas, aoPreparar) {
+  const jaPronto = !!pyWorker;
+  const preparo = iniciarPython();
+  if (!jaPronto && aoPreparar) aoPreparar();
+  try { await preparo; } catch (e) {
+    reiniciarPython();
+    return { ok: false, stdout: "", error: "Não foi possível carregar o Python (verifique a internet): " + (e.message || e) };
+  }
+  const id = ++pySeq;
+  return new Promise((resolve) => {
+    const t = setTimeout(() => {
+      pyPendentes.delete(id);
+      reiniciarPython();
+      resolve({ ok: false, stdout: "", error: `O programa passou de ${PY_LIMITE_MS / 1000} s e foi interrompido. Provavelmente há um laço infinito (um while cuja condição nunca fica falsa).` });
+    }, PY_LIMITE_MS);
+    pyPendentes.set(id, (r) => { clearTimeout(t); resolve(r); });
+    pyWorker.postMessage({ id, code, inputs: entradas || [] });
+  });
+}
+
+const normSaida = (s) => String(s || "").replace(/\r\n/g, "\n").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").trim();
+
+/* ---------- JavaScript / TypeScript num Web Worker ---------- */
+const JS_LIMITE_MS = 5000;
+let jsWorker = null, jsSeq = 0, tsCarregado = false;
+const jsPendentes = new Map();
+function iniciarJs() {
+  if (jsWorker) return;
+  jsWorker = new Worker("../js/js-worker.js", { type: "module" });
+  jsWorker.onmessage = ({ data }) => {
+    const p = jsPendentes.get(data.id);
+    if (p) { jsPendentes.delete(data.id); p(data); }
+  };
+}
+async function rodarJs(code, ts, aoPreparar) {
+  iniciarJs();
+  if (ts && !tsCarregado && aoPreparar) aoPreparar();
+  const id = ++jsSeq;
+  const limite = ts && !tsCarregado ? JS_LIMITE_MS + 15000 : JS_LIMITE_MS; // 1ª vez do TS baixa o tradutor
+  const r = await new Promise((resolve) => {
+    const t = setTimeout(() => {
+      jsPendentes.delete(id);
+      jsWorker.terminate();
+      jsWorker = null;
+      resolve({ ok: false, stdout: "", error: `O programa passou de ${limite / 1000} s e foi interrompido. Provavelmente há um laço infinito.` });
+    }, limite);
+    jsPendentes.set(id, (x) => { clearTimeout(t); resolve(x); });
+    jsWorker.postMessage({ id, code, ts });
+  });
+  if (ts && (r.ok || !/esm\.sh|import/i.test(r.error || ""))) tsCarregado = true;
+  return r;
+}
+
+/* ---------- Executores por linguagem ----------
+   rodar(code, entradas, aoPreparar) → { ok, stdout, error, line } | { ok, html } | { ok, simulado } */
+const COMENT_C = /\/\/.*$|\/\*[\s\S]*?\*\//gm;
+const RUNNERS = {
+  python: { rodar: rodarPython, comentario: /^\s*#.*$/gm, tab: "    ", prep: "Preparando o Python… (só na primeira execução, alguns segundos)" },
+  javascript: { rodar: (c) => rodarJs(c, false), comentario: COMENT_C, tab: "  " },
+  typescript: { rodar: (c, e, p) => rodarJs(c, true, p), comentario: COMENT_C, tab: "  ", prep: "Preparando o TypeScript… (só na primeira execução)" },
+  html: { rodar: async (c) => ({ ok: true, html: c }), comentario: /<!--[\s\S]*?-->/g, tab: "  " },
+  // Java e C++ ainda não compilam no navegador: exemplos mostram a saída prevista e o
+  // "Experimente" confere a estrutura (trechos de "exige").
+  java: { rodar: async () => ({ ok: true, simulado: true }), comentario: COMENT_C, tab: "    " },
+  cpp: { rodar: async () => ({ ok: true, simulado: true }), comentario: COMENT_C, tab: "    " },
+};
+
+const DICAS_ERRO = {
+  python: {
+    SyntaxError: "Erro de escrita (sintaxe): confira aspas, parênteses e os dois-pontos (:) no fim de if/for/while/def.",
+    IndentationError: "Erro de indentação: as linhas dentro de um bloco precisam começar com 4 espaços.",
+    NameError: "Nome desconhecido: uma variável ou função foi usada sem ter sido criada (ou o nome está escrito diferente). Textos precisam de aspas.",
+    TypeError: "Tipos incompatíveis: por exemplo, somar texto com número. Converta com int(), float() ou str().",
+    ValueError: "Valor inválido: por exemplo, int(\"abc\").",
+    IndexError: "Posição inexistente: o índice passou do tamanho da lista/texto (lembre que começa em 0).",
+    ZeroDivisionError: "Divisão por zero.",
+    EOFError: "O programa chamou input() mais vezes do que este exercício fornece.",
+  },
+  js: {
+    SyntaxError: "Erro de escrita (sintaxe): confira parênteses, chaves { }, aspas e vírgulas.",
+    ReferenceError: "Nome desconhecido: uma variável ou função foi usada sem ser declarada (com let/const/function) ou o nome está escrito diferente.",
+    TypeError: "Uso inválido de um valor: por exemplo, chamar algo que não é função, mudar uma const ou acessar propriedade de undefined.",
+    RangeError: "Valor fora do permitido (por exemplo, uma recursão que nunca para).",
+  },
+};
+
+/** Erro em português simples + o original. */
+function explicarErro(r, lang) {
+  const tipo = (r.error || "").split(":")[0];
+  const dicas = DICAS_ERRO[lang === "python" ? "python" : "js"] || {};
+  return { dica: dicas[tipo] || "", original: r.error || "" };
+}
+
+function iframeHtml(code) {
+  const f = document.createElement("iframe");
+  f.className = "rc-html-preview";
+  f.setAttribute("sandbox", "allow-scripts");
+  f.title = "Resultado do HTML";
+  f.srcdoc = code;
+  return f;
+}
+
+function mostrarResultado(outEl, r, esperado, exige, lang, previsto) {
+  outEl.classList.remove("course-output--ok", "error");
+  const faltando = r.codigo == null ? [] : (exige || []).filter((t) =>
+    lang === "html" ? !r.codigo.toLowerCase().includes(t.toLowerCase()) : !r.codigo.includes(t));
+  const avisoFalta = '<div class="course-run-feedback course-run-feedback--err"><strong>Falta usar o que a lição pede:</strong> ' +
+    faltando.map((t) => `<code>${escapeHtml(t)}</code>`).join(", ") + ".</div>";
+
+  if (r.html != null) { // HTML: mostra a página renderizada
+    const ok = esperado == null || !faltando.length;
+    outEl.classList.add(ok ? "course-output--ok" : "error");
+    outEl.innerHTML = esperado == null ? '<div class="course-run-diff-label">Resultado no navegador</div>'
+      : ok ? '<div class="course-run-feedback course-run-feedback--ok"><strong>Correto!</strong> Veja como ficou:</div>' : avisoFalta;
+    outEl.appendChild(iframeHtml(r.html));
+    return;
+  }
+  if (r.simulado) { // Java/C++: sem execução real
+    const nota = `<p class="rc-simulado">Este curso ainda não compila ${lang === "cpp" ? "C++" : "Java"} no navegador: a saída abaixo é a que o programa produz.</p>`;
+    if (esperado != null && faltando.length) { outEl.classList.add("error"); outEl.innerHTML = avisoFalta; return; }
+    outEl.classList.add("course-output--ok");
+    outEl.innerHTML = (esperado != null ? '<div class="course-run-feedback course-run-feedback--ok"><strong>Estrutura correta!</strong> Com ela, a saída é:</div>' : "") +
+      `<pre class="course-run-pre course-run-pre--out">${escapeHtml(esperado != null ? esperado : previsto || "")}</pre>` + nota;
+    return;
+  }
+  if (!r.ok) {
+    const { dica, original } = explicarErro(r, lang);
+    outEl.classList.add("error");
+    outEl.innerHTML =
+      `<div class="course-run-feedback course-run-feedback--err"><strong>Erro${r.line ? ` na linha ${r.line}` : ""}.</strong> ${escapeHtml(dica)}</div>` +
+      (r.stdout ? `<div class="course-run-diff-label">Saída até o erro</div><pre class="course-run-pre">${escapeHtml(r.stdout)}</pre>` : "") +
+      `<pre class="course-run-pre course-run-pre--yours">${escapeHtml(original)}</pre>`;
+    return;
+  }
+  const saida = r.stdout === "" ? `(o programa rodou, mas não mostrou nada: faltou um ${lang === "python" ? "print" : "console.log"}?)` : r.stdout;
+  if (esperado == null) {
+    outEl.classList.add("course-output--ok");
+    outEl.innerHTML = `<pre class="course-run-pre course-run-pre--out">${escapeHtml(saida)}</pre>`;
+    return;
+  }
+  if (normSaida(r.stdout) !== normSaida(esperado)) {
+    outEl.classList.add("error");
+    outEl.innerHTML =
+      '<div class="course-run-feedback course-run-feedback--err"><strong>Quase!</strong> O programa rodou, mas a saída não é a pedida.</div>' +
+      '<div class="course-run-diff-label">Saída esperada</div>' +
+      `<pre class="course-run-pre course-run-pre--ref">${escapeHtml(esperado)}</pre>` +
+      '<div class="course-run-diff-label">Saída do seu código</div>' +
+      `<pre class="course-run-pre course-run-pre--yours">${escapeHtml(saida)}</pre>`;
+    return;
+  }
+  if (faltando.length) {
+    outEl.classList.add("error");
+    outEl.innerHTML = avisoFalta.replace("Falta usar", "A saída está certa, mas falta usar");
+    return;
+  }
+  outEl.classList.add("course-output--ok");
+  outEl.innerHTML =
+    '<div class="course-run-feedback course-run-feedback--ok"><strong>Correto!</strong> Seu programa mostrou:</div>' +
+    `<pre class="course-run-pre course-run-pre--out">${escapeHtml(saida)}</pre>`;
+}
+
+function bindRichButtons(container, lang) {
+  const runner = RUNNERS[lang];
+  const preparando = (outEl) => () => {
+    outEl.classList.remove("error", "course-output--ok");
+    outEl.innerHTML = `<div class="py-preparando">${escapeHtml(runner.prep || "Preparando…")}</div>`;
+  };
+  container.querySelectorAll("[data-run-inline]").forEach((btn) => {
+    if (btn._bound) return;
+    btn._bound = true;
+    const box = btn.closest(".course-example");
+    const codeEl = box?.querySelector(".course-code");
+    const outEl = box?.querySelector("[data-output]");
+    let entradas = [];
+    try { entradas = JSON.parse(btn.dataset.entradas || "[]"); } catch (_) {}
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const r = await runner.rodar(codeEl.textContent, entradas, preparando(outEl));
+      mostrarResultado(outEl, r, null, null, lang, btn.dataset.expectedOutput);
+      btn.disabled = false;
+    });
+  });
+  container.querySelectorAll("[data-run-try]").forEach((btn) => {
+    if (btn._boundTry) return;
+    btn._boundTry = true;
+    const block = btn.closest(".course-try-block");
+    const textarea = block?.querySelector(".course-try-editor, .course-code-editor");
+    const outEl = block?.querySelector("[data-output]");
+    // Tab no editor indenta em vez de sair do campo
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || e.shiftKey) return;
+      e.preventDefault();
+      textarea.setRangeText(runner.tab, textarea.selectionStart, textarea.selectionEnd, "end");
+    });
+    btn.addEventListener("click", async () => {
+      const snip = EXPECTED_SNIPPETS[textarea.dataset.expectedKey] || {};
+      const code = textarea.value;
+      const semComentarios = code.replace(runner.comentario, "");
+      if (!normalizeCode(semComentarios)) {
+        applyStudentRunResult(outEl, { ok: false, error: true, output: "Escreva seu código (fora dos comentários) e clique em Executar." });
+        return;
+      }
+      btn.disabled = true;
+      const r = await runner.rodar(code, snip.entradas, preparando(outEl));
+      r.codigo = semComentarios; // "exige" não conta texto de comentário
+      mostrarResultado(outEl, r, snip.output || "", snip.exige, lang);
+      btn.disabled = false;
+    });
+  });
+}
+
 function bindRunButtons(container, courseCodigo) {
+  const codigoLang = String(courseCodigo).toLowerCase();
+  if (CURSOS_RICOS.includes(codigoLang) && RUNNERS[codigoLang]) return bindRichButtons(container, codigoLang);
   const lang = courseCodigo || "javascript";
   container.querySelectorAll("[data-run-inline]").forEach((btn) => {
     if (btn._bound) return;
@@ -626,6 +997,41 @@ function renderLessonContent(lesson, exercises, courseCodigo, isFallback) {
   titleEl.textContent = lesson.titulo || "Lição";
   area.appendChild(titleEl);
 
+  // Lição do motor interativo: o roteiro não é HTML e é servido só por /api/licoes/{id}/interativa
+  if (lesson.interativa) {
+    const aviso = document.createElement("p");
+    aviso.className = "course-lesson-content";
+    aviso.textContent = "Esta é uma lição interativa e será aberta no novo modo de lições.";
+    area.appendChild(aviso);
+    return;
+  }
+
+  if (Array.isArray(lesson.blocos)) {
+    const lang = lesson._lang || String(courseCodigo || "python").toLowerCase();
+    const total = lesson._total || 0;
+    const meta = document.createElement("div");
+    meta.className = "rc-meta";
+    const subs = lesson.blocos.filter((b) => b.t === "h");
+    meta.innerHTML =
+      (total ? `<span class="rc-passo">Lição ${lesson.ordem} de ${total}</span>` : "") +
+      (lesson.objetivo ? `<p class="rc-objetivo"><strong>Nesta lição você vai:</strong> ${escapeHtml(lesson.objetivo)}</p>` : "") +
+      (subs.length ? `<nav class="rc-indice" aria-label="Nesta página"><span>Nesta página</span>${
+        subs.map((b, i) => `<a href="#sec-${i + 1}">${escapeHtml(b.texto)}</a>`).join("")}</nav>` : "");
+    area.appendChild(meta);
+    const contentEl = document.createElement("div");
+    contentEl.className = "course-lesson-content rc-conteudo";
+    contentEl.innerHTML = renderBlocos(lesson.blocos, lang);
+    area.appendChild(contentEl);
+    bindRunButtons(contentEl, lang);
+    bindQuizzes(contentEl);
+    // Índice: rola dentro da área da lição (a página em si não rola)
+    meta.querySelectorAll(".rc-indice a").forEach((a) => a.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      contentEl.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+    return;
+  }
+
   if (lesson.conteudo) {
     const contentEl = document.createElement("div");
     contentEl.className = "course-lesson-content";
@@ -644,17 +1050,14 @@ function renderLessonContent(lesson, exercises, courseCodigo, isFallback) {
           initialCode = d.codigoInicial || d.code || "";
         }
       } catch (_) {}
-      if (!initialCode && ex.respostaEsperada) initialCode = ex.respostaEsperada;
 
       const box = document.createElement("div");
       box.className = "course-example course-exercise-code";
       const exerciseLang =
         courseCodigo === "javascript" || courseCodigo === "typescript" ? courseCodigo : String(courseCodigo || "plaintext").toLowerCase();
-      const expectedOutput = ex.respostaEsperada || "";
-      const expectedKey = registerExpectedSnippet(initialCode, expectedOutput);
       box.innerHTML = `
         <div class="course-example-title">${escapeHtml(ex.enunciado || "Escreva o código")}</div>
-        <textarea class="course-code-editor course-try-editor" data-lang="${escapeHtml(exerciseLang)}" data-expected-key="${escapeHtml(expectedKey)}" rows="6" placeholder="${escapeHtml(getPlaceholder(exerciseLang))}">${escapeHtml(initialCode)}</textarea>
+        <textarea class="course-code-editor course-try-editor" data-lang="${escapeHtml(exerciseLang)}" rows="6" placeholder="${escapeHtml(getPlaceholder(exerciseLang))}">${escapeHtml(initialCode)}</textarea>
         <div class="course-exercise-actions">
           <button type="button" class="course-run-btn run-exercise-btn">Executar</button>
         </div>
@@ -664,12 +1067,14 @@ function renderLessonContent(lesson, exercises, courseCodigo, isFallback) {
       const runBtn = box.querySelector(".run-exercise-btn");
       const outputEl = box.querySelector(".exercise-output");
       const textarea = box.querySelector(".course-code-editor");
-      runBtn.addEventListener("click", () => {
-        const expectedKeyFromBox = textarea.getAttribute("data-expected-key") || "";
-        const expected = EXPECTED_SNIPPETS[expectedKeyFromBox] || { code: "", output: "" };
+      runBtn.addEventListener("click", async () => {
         const langNow = (textarea.getAttribute("data-lang") || exerciseLang).toLowerCase();
-        const result = validateStudentCode(textarea.value, langNow, expected.code, expected.output);
-        applyStudentRunResult(outputEl, result);
+        runBtn.disabled = true;
+        try {
+          applyStudentRunResult(outputEl, await submitExerciseAnswer(ex.id, textarea.value, langNow));
+        } finally {
+          runBtn.disabled = false;
+        }
       });
     });
   }
@@ -762,7 +1167,13 @@ async function init() {
       isFallback = true;
     }
 
-    let lessons = await getLessons(course.id);
+    const richKey = course.codigo ? String(course.codigo).toLowerCase() : codigoParam;
+    const rich = await getRichLessons(richKey);
+    let lessons = rich || await getLessons(course.id);
+    if (rich) {
+      isFallback = true; // conteúdo local: não busca lição/exercícios na API
+      lessons.forEach((l) => { l._total = lessons.length; l._lang = richKey; });
+    }
     if (lessons.length === 0) {
       lessons = getFallbackLessons(getCourseCodigo(course));
       isFallback = true;

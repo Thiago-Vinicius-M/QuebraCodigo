@@ -15,7 +15,7 @@ html, body {
 }
 
 body {
-    font-family: "Sofia Sans", sans-serif;
+    font-family: var(--fonte-texto, "Nunito", sans-serif);
     color: #fff;
 }
 
@@ -211,4 +211,16 @@ body {
     .social-section {
         margin-top: clamp(4px, 1vh, 12px);
     }
+}
+/* Sugestões do navegador (autofill): sem o retângulo branco/azul, texto continua branco */
+.input-box input:-webkit-autofill,
+.input-box input:-webkit-autofill:hover,
+.input-box input:-webkit-autofill:focus,
+.input-box input:-webkit-autofill:active,
+.input-box input:autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
-    <title>Verdadeiro ou Falso – Lição 2</title>
+    <title>Verdadeiro ou Falso</title>
     <link rel="icon" type="image/png" href="../../img/home/logoQuebraCodigo.png">
     <link rel="stylesheet" href="../css/global.css"/>
     <link rel="stylesheet" href="verdadeiro-falso.css"/>
@@ -11,6 +11,7 @@
     <script src="../js/header-fit.js" defer></script>
 </head>
 <body class="game-page">
+<script src="../js/licao-carregando.js"></script>
 <div class="game-shell">
     <header class="game-header" style="--game-accent:#7c3aed; --game-accent-border:rgba(124,58,237,.55);">
         <a class="go-back" href="../../index.html" aria-label="Voltar para a home">
@@ -18,19 +19,24 @@
         </a>
         <h1 class="game-title">Verdadeiro ou Falso</h1>
         <div class="controls">
-            <div class="game-stat">
+            <div class="game-stat vf-licao-only">
+                <span class="game-stat-label">Fase</span>
+                <strong class="game-stat-value" id="lcFaseStat">1/7</strong>
+            </div>
+            <button type="button" id="lcSom" class="btn-game vf-licao-only" aria-label="Desligar o som" title="Som">🔊</button>
+            <div class="game-stat vf-livre-only">
                 <span class="game-stat-label">Acertos</span>
                 <strong class="game-stat-value" id="vfHits">0</strong>
             </div>
-            <div class="game-stat">
+            <div class="game-stat vf-livre-only">
                 <span class="game-stat-label">Pontos</span>
                 <strong class="game-stat-value" id="vfPoints">0</strong>
             </div>
-            <div class="game-stat">
+            <div class="game-stat vf-livre-only">
                 <span class="game-stat-label">Tempo</span>
                 <strong class="game-stat-value" id="vfTime">00:00</strong>
             </div>
-            <label class="ctrl-label vf-mode-label">
+            <label class="ctrl-label vf-mode-label vf-livre-only">
                 Modo
                 <select id="vfMode">
                     <option value="classico">Clássico (V/F)</option>
@@ -39,13 +45,13 @@
                     <option value="competitivo">Competitivo</option>
                 </select>
             </label>
-            <button type="button" id="vfNew" class="btn-game">Nova</button>
+            <button type="button" id="vfNew" class="btn-game vf-livre-only">Nova</button>
         </div>
     </header>
 
-    <main class="vf-board">
+    <main class="vf-board vf-livre-only">
         <div class="vf-panel">
-            <p class="vf-lesson-tag">Lição 2 · Lógica</p>
+            <p class="vf-lesson-tag">Jogo livre · Lógica</p>
             <div id="vfQ" class="vf-question" aria-live="polite">Carregando…</div>
             <div class="vf-actions">
                 <button type="button" id="btnTrue" class="vf-btn vf-true">Verdadeiro</button>
@@ -55,9 +61,91 @@
             <button type="button" id="btnNext" class="vf-next" hidden>Próxima pergunta</button>
         </div>
     </main>
+
+    <!-- Lição 2 (aberta pela trilha da home com ?missao=2): ensina cada conceito e depois pergunta -->
+    <main class="vf-board vf-licao-only" id="lcBoard">
+        <div class="vf-panel lc-panel">
+            <div class="lc-cabeca">
+                <p class="vf-lesson-tag">Lição 2 · Lógica</p>
+                <button type="button" id="lcMenu" class="lc-menu">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Menu
+                </button>
+            </div>
+            <ol class="lc-trilha" id="lcTrilha" aria-label="Fases da lição"></ol>
+
+            <section id="lcCartao" class="lc-cartao" hidden>
+                <div class="lc-cartao-topo">
+                    <div class="lc-byte" aria-hidden="true"></div>
+                    <div>
+                        <p class="lc-fase-num" id="lcCartaoNum">Fase 1</p>
+                        <h2 class="lc-titulo" id="lcCartaoTitulo"></h2>
+                    </div>
+                </div>
+                <div class="lc-conceito" id="lcConceito"></div>
+                <div class="lc-exemplo">
+                    <p class="lc-exemplo-rotulo">Exemplo resolvido</p>
+                    <p class="lc-exemplo-afirmacao" id="lcExemploQ"></p>
+                    <p class="lc-exemplo-resposta"><span class="lc-selo" id="lcExemploSelo"></span><span id="lcExemploPorque"></span></p>
+                </div>
+                <button type="button" id="lcComecar" class="vf-next">Começar as perguntas</button>
+            </section>
+
+            <section id="lcQuiz" class="lc-quiz" hidden>
+                <div class="lc-topo">
+                    <button type="button" id="lcRever" class="lc-rever-mini" title="Rever o conceito (C)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Zm0 0v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                        <span>Conceito</span>
+                    </button>
+                    <div class="lc-barra" aria-hidden="true"><span id="lcBarra"></span></div>
+                    <span class="lc-combo" id="lcCombo" aria-live="polite"></span>
+                </div>
+                <div class="lc-fala">
+                    <span class="lc-byte lc-byte-mini" aria-hidden="true"></span>
+                    <p class="lc-balao" id="lcKicker">Verdadeiro ou falso?</p>
+                </div>
+                <div id="lcQ" class="vf-question" aria-live="polite"></div>
+                <div id="lcOpcoes" class="vf-actions lc-opcoes"></div>
+            </section>
+
+            <section id="lcFim" class="lc-fim" hidden>
+                <div class="lc-byte lc-byte-grande" aria-hidden="true"></div>
+                <div class="lc-estrelas" id="lcEstrelas" aria-hidden="true"></div>
+                <h2 class="lc-titulo" id="lcFimTitulo"></h2>
+                <p class="lc-fim-texto" id="lcFimTexto"></p>
+                <div class="lc-stats" id="lcStats"></div>
+                <div class="lc-botoes">
+                    <button type="button" id="lcFimRever" class="lc-rever" hidden>Rever o conceito</button>
+                    <button type="button" id="lcFimAcao" class="vf-next"></button>
+                </div>
+            </section>
+        </div>
+        <!-- Painel de resposta da lição (ao lado do painel; em telas estreitas sobe de baixo) -->
+        <div id="lcFolha" class="lc-folha vf-licao-only" hidden>
+            <div class="lc-folha-in">
+                <span class="lc-folha-icone" id="lcFolhaIcone" aria-hidden="true"></span>
+                <div class="lc-folha-txt">
+                    <strong id="lcFolhaTitulo"></strong>
+                    <p id="lcFolhaTexto"></p>
+                </div>
+                <button type="button" id="lcContinuar" class="lc-continuar">Continuar</button>
+            </div>
+        </div>
+    </main>
 </div>
 
+
+<dialog id="lcSair" class="lc-dialogo">
+    <p class="lc-dialogo-titulo">Voltar ao menu?</p>
+    <p id="lcSairTexto">Seu progresso fica salvo.</p>
+    <div class="lc-botoes">
+        <button type="button" id="lcSairFica" class="lc-rever">Continuar jogando</button>
+        <button type="button" id="lcSairVai" class="vf-next">Sair</button>
+    </div>
+</dialog>
+
 <script src="../js/achievements.js"></script>
+<script src="licao.js"></script>
 <script src="verdadeiro-falso.js"></script>
 </body>
 </html>

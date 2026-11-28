@@ -850,3 +850,96 @@ html.glass-off .lesson-area .course-section {
   .course-prev-next { flex-direction: column-reverse; }
   .course-prev, .course-next { width: 100%; }
 }
+
+/* ============== Conteúdo didático (cursos em CURSOS_RICOS: hoje só Python) ============== */
+.rc-meta { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 26px; }
+.rc-passo {
+  align-self: flex-start; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(0, 234, 255, .4);
+  background: rgba(0, 234, 255, .08);
+}
+.rc-objetivo {
+  margin: 0; padding: 14px 18px; border-radius: 14px; line-height: 1.55; color: var(--text);
+  background: linear-gradient(135deg, rgba(0, 234, 255, .10), rgba(139, 92, 246, .10));
+  border: 1px solid rgba(0, 234, 255, .22);
+}
+.rc-objetivo strong { color: var(--cyan-soft); }
+.rc-indice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rc-indice span { font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
+.rc-indice a {
+  font-size: 13.5px; padding: 5px 12px; border-radius: 999px; text-decoration: none; color: var(--text-dim);
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--border-strong); transition: background .15s, color .15s;
+}
+.rc-indice a:hover { color: #fff; background: rgba(139, 92, 246, .25); border-color: var(--violet); }
+
+.rc-conteudo > p { font-size: 16.5px; line-height: 1.75; color: var(--text-dim); margin: 0 0 16px; }
+.rc-conteudo strong { color: var(--text); }
+.rc-conteudo em { color: var(--cyan-soft); font-style: normal; }
+.rc-sub {
+  scroll-margin-top: 16px; margin: 38px 0 14px; padding-bottom: 8px; font-size: 22px; color: var(--text);
+  border-bottom: 1px solid var(--border-strong);
+}
+.rc-sub::before { content: "# "; color: var(--violet); }
+
+.rc-nota {
+  margin: 18px 0; padding: 14px 18px 14px 16px; border-radius: 12px; border-left: 4px solid;
+  display: flex; flex-direction: column; gap: 4px; line-height: 1.6; color: var(--text-dim);
+}
+.rc-nota > strong { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.rc-nota--dica { background: rgba(52, 211, 153, .08); border-color: var(--green); }
+.rc-nota--dica > strong { color: var(--green); }
+.rc-nota--atencao { background: rgba(255, 107, 107, .08); border-color: var(--red); }
+.rc-nota--atencao > strong { color: var(--red); }
+.rc-nota--curiosidade { background: rgba(255, 209, 102, .08); border-color: var(--amber); }
+.rc-nota--curiosidade > strong { color: var(--amber); }
+
+.rc-tabela-wrap { margin: 16px 0 22px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-strong); }
+.rc-tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rc-tabela th {
+  text-align: left; padding: 11px 14px; color: #fff; font-weight: 700;
+  background: linear-gradient(135deg, rgba(0, 234, 255, .18), rgba(139, 92, 246, .22));
+}
+.rc-tabela td { padding: 10px 14px; color: var(--text-dim); border-top: 1px solid var(--border); vertical-align: top; }
+.rc-tabela tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .025); }
+
+.rc-lista { color: var(--text-dim); line-height: 1.7; }
+
+.rc-video { margin: 20px 0 24px; }
+.rc-video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border-strong); }
+.rc-video-frame iframe, .rc-video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rc-video figcaption { margin-top: 8px; font-size: 13.5px; color: var(--text-muted); text-align: center; }
+
+.rc-quiz {
+  margin: 26px 0; padding: 18px 20px; border-radius: 16px;
+  background: rgba(139, 92, 246, .08); border: 1px solid rgba(139, 92, 246, .35);
+}
+.rc-quiz-rotulo { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #c4a8ff; }
+.rc-quiz-q { margin: 6px 0 12px; font-size: 17px; font-weight: 700; color: var(--text); }
+.rc-quiz-opcoes { display: flex; flex-direction: column; gap: 8px; }
+.rc-quiz-opcoes button {
+  text-align: left; padding: 11px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 15px;
+  color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid var(--border-strong);
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.rc-quiz:not(.respondido) .rc-quiz-opcoes button:hover { border-color: var(--violet); background: rgba(139, 92, 246, .2); transform: translateX(3px); }
+.rc-quiz.respondido .rc-quiz-opcoes button { cursor: default; opacity: .6; }
+.rc-quiz-opcoes button.certa { opacity: 1 !important; border-color: var(--green); background: rgba(52, 211, 153, .18); }
+.rc-quiz-opcoes button.errada { opacity: 1 !important; border-color: var(--red); background: rgba(255, 107, 107, .18); }
+.rc-quiz-e { margin: 12px 0 0; line-height: 1.55; color: var(--text-dim); }
+.rc-quiz.acertou .rc-quiz-e { color: #a7f3d0; }
+.rc-quiz.errou .rc-quiz-e { color: #fecaca; }
+
+.rc-resumo {
+  margin: 34px 0 8px; padding: 18px 22px; border-radius: 16px;
+  background: rgba(0, 234, 255, .06); border: 1px dashed rgba(0, 234, 255, .4);
+}
+.rc-resumo h3 { margin: 0 0 8px; font-size: 18px; color: var(--cyan-soft); }
+.rc-resumo ul { margin: 0; padding-left: 20px; color: var(--text-dim); line-height: 1.7; }
+
+/* Python real (Pyodide) */
+.py-preparando { color: var(--amber); font-size: 14px; animation: pyPisca 1.2s ease-in-out infinite; }
+@keyframes pyPisca { 50% { opacity: .45; } }
+.py-entradas { margin: 0 0 8px; font-size: 13.5px; color: var(--text-muted); }
+.py-entradas code { color: var(--amber); }
+.rc-html-preview { width: 100%; min-height: 180px; border: 0; border-radius: 10px; background: #fff; margin-top: 8px; }
+.rc-simulado { margin: 8px 0 0; font-size: 12.5px; color: var(--text-muted); }

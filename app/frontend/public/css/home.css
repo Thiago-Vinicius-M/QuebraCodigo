@@ -5,7 +5,9 @@
     box-sizing: border-box;
 }
 
-html, body {
+/* #root (React) também precisa de altura: sem ela o .container cresce com o conteúdo
+   e a página passa da tela (sem scroll, os cursos ficavam cortados). */
+html, body, #root {
     height: 100%;
 }
 
@@ -26,9 +28,7 @@ html, body {
 .welcome-section::before,
 .card::before,
 .card-button::before,
-.continue-button::before,
-.nav-bg::before,
-.nav-bg-editarPerfil::before {
+.continue-button::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -43,13 +43,15 @@ html, body {
     background-size: 300% 300%;
     background-position: 0% 50%;
     pointer-events: none;
-    animation: liquid-sheen 6s ease-in-out infinite;
+    /* uma passada (~3s) a cada 40s */
+    animation: liquid-sheen 40s ease-in-out infinite;
 }
 
 @keyframes liquid-sheen {
+    /* nas duas pontas o reflexo fica fora do card; só a passada de 0% a 7.5% aparece */
     0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    7.5% { background-position: 100% 50%; }
+    100% { background-position: 100% 50%; }
 }
 
 /* varredura em onda pelos cards, um pouco defasada entre eles */
@@ -60,34 +62,18 @@ html, body {
 .cards-grid > .card-button:nth-child(5)::before { animation-delay: 1.2s; }
 .cards-grid > .card-button:nth-child(6)::before { animation-delay: 1.5s; }
 
-/* mesma varredura em onda descendo pelos ícones da sidebar */
-.sidebar > *:nth-child(1) .nav-bg::before,
-.sidebar > *:nth-child(1) .nav-bg-editarPerfil::before { animation-delay: 0s; }
-.sidebar > *:nth-child(2) .nav-bg::before,
-.sidebar > *:nth-child(2) .nav-bg-editarPerfil::before { animation-delay: .3s; }
-.sidebar > *:nth-child(3) .nav-bg::before,
-.sidebar > *:nth-child(3) .nav-bg-editarPerfil::before { animation-delay: .6s; }
-.sidebar > *:nth-child(4) .nav-bg::before,
-.sidebar > *:nth-child(4) .nav-bg-editarPerfil::before { animation-delay: .9s; }
-.sidebar > *:nth-child(5) .nav-bg::before,
-.sidebar > *:nth-child(5) .nav-bg-editarPerfil::before { animation-delay: 1.2s; }
-.sidebar > *:nth-child(6) .nav-bg::before,
-.sidebar > *:nth-child(6) .nav-bg-editarPerfil::before { animation-delay: 1.5s; }
-
 @media (prefers-reduced-motion: reduce) {
     .welcome-section::before,
     .card::before,
     .card-button::before,
-    .continue-button::before,
-    .nav-bg::before,
-    .nav-bg-editarPerfil::before {
+    .continue-button::before {
         animation: none;
     }
 }
 
 /* ===== Estrutura geral ===== */
 body {
-    font-family: 'Roboto', 'Sofia Sans', sans-serif;
+    font-family: var(--fonte-texto, 'Nunito', sans-serif);
     color: #fff;
     background: linear-gradient(180deg,
     #0A0F2C 0%,
@@ -96,7 +82,6 @@ body {
     #3A1F78 70%,
     #5C2D91 100%);
     height: 100svh;
-    padding-left: clamp(72px, 8vw, 120px);
     overflow: hidden;
 }
 
@@ -118,99 +103,6 @@ h2 {
 
 .container a {
     text-decoration: none;
-}
-
-/* ===== Sidebar ===== */
-.sidebar {
-    /* tamanhos unificados de ícone e badge (usados por TODOS os botões) */
-    --side-icon: clamp(30px, 3.6vw, 46px);
-    --side-badge-w: clamp(46px, 5.4vw, 56px);
-    --side-badge-h: clamp(38px, 4.4vw, 44px);
-
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: clamp(72px, 8vw, 100px);
-    height: 100svh;
-    padding: clamp(12px, 2.5vh, 28px) 0 clamp(8px, 1.5vh, 16px);
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    /* itens alinhados ao topo com espaçamento fixo e confortável entre eles
-       (sem esticar pela sidebar inteira). */
-    justify-content: flex-start;
-    gap: clamp(10px, 1.8vh, 20px);
-    text-align: center;
-    overflow-y: auto;
-    overflow-x: hidden;
-    /* continua rolando em telas baixas, mas sem mostrar a barra */
-    scrollbar-width: none;
-}
-
-.sidebar::-webkit-scrollbar {
-    display: none;
-}
-
-.sidebar .profile-icon {
-    width: 23px;
-    height: 23px;
-    background: #BABABA;
-    border-radius: 50%;
-    margin-bottom: 10px;
-}
-
-.sidebar p {
-    font-size: 12px;
-    color: #BABABA;
-    margin-bottom: 10px;
-}
-
-.sidebar span {
-    font-size: 12px;
-}
-
-.sidebar .nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-}
-
-.sidebar .nav-item span {
-    font-size: 12px;
-    color: #BABABA;
-}
-
-/* tamanho unificado para TODOS os ícones da sidebar.
-   Os ícones são SVGs de linha (viewBox 24×24, mesma espessura e gradiente
-   neon do sistema) — caixa quadrada igual + brilho neon padronizado para
-   ficarem visualmente idênticos em tamanho e estilo. */
-.sidebar .nav-button img,
-.nav-link .nav-button img,
-.nav-button-settings img,
-.nav-button-ia img,
-.profile-button img {
-    width: var(--side-icon);
-    height: var(--side-icon);
-    max-width: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    filter: drop-shadow(0 0 5px rgba(0, 234, 255, 0.45))
-            drop-shadow(0 0 9px rgba(162, 0, 255, 0.35));
-    transition: filter 0.25s ease, transform 0.25s ease;
-}
-
-/* leve realce ao passar o mouse */
-.nav-button:hover img,
-.nav-link:hover img,
-.nav-button-settings:hover img,
-.nav-button-ia:hover img,
-.profile-button:hover img {
-    filter: drop-shadow(0 0 7px rgba(0, 234, 255, 0.7))
-            drop-shadow(0 0 12px rgba(162, 0, 255, 0.55));
-    transform: scale(1.06);
 }
 
 /* ===== Viewport (layout fluido — substitui o antigo hack de transform:scale) ===== */
@@ -258,7 +150,7 @@ h2 {
     color: #a200ff
 }
 
-.content, .sidebar {
+.content {
     transition: opacity .5s ease, transform .5s ease;
 }
 
@@ -327,6 +219,10 @@ h2 {
     width: 100%;
     font-size: clamp(11px, 1.4vw, 15px);
     line-height: 1.3;
+}
+
+.lesson-error {
+    color: #ff8a8a;
 }
 
 .welcome-text {
@@ -530,7 +426,8 @@ h2 {
 }
 
 .card p {
-    font-family: 'Bungee Inline', sans-serif;
+    font-family: var(--fonte-titulo, sans-serif);
+    font-weight: 600;
     font-size: 16px;
     color: white;
 }
@@ -592,8 +489,10 @@ h2 {
 }
 
 .card-button p {
-    font-family: 'Bungee Inline', sans-serif;
-    font-size: clamp(11px, 1.4vw, 16px);
+    font-family: var(--fonte-titulo, sans-serif);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-size: clamp(12px, 1.4vw, 17px);
     color: white;
     margin: 0;
     flex: none;
@@ -609,151 +508,6 @@ h2 {
 .card-button:active {
     transform: scale(0.98);
     background: rgba(255, 255, 255, 0.24);
-}
-
-/* ===== Botões da navbar ===== */
-.nav-button {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-    padding: 10px;
-    position: relative;
-}
-
-.nav-button:hover .nav-bg,
-.nav-link:hover .nav-bg {
-    background-color: var(--glass-bg-hover);
-    border-color: var(--glass-highlight);
-}
-
-.nav-button span {
-    font-size: 12px;
-    color: #ffffff;
-    pointer-events: none;
-}
-
-.nav-button:active {
-    transform: scale(0.95);
-}
-
-.icon-wrapper {
-    position: relative;
-    width: fit-content;
-    height: fit-content;
-}
-
-.nav-bg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: var(--side-badge-w);
-    height: var(--side-badge-h);
-    border-radius: 16px;
-    overflow: hidden;
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    z-index: -1;
-    transition: 0.25s ease;
-}
-
-.nav-button-settings {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-    padding: 10px;
-    position: relative;
-}
-
-.nav-button-settings:hover .nav-bg {
-    background-color: var(--glass-bg-hover);
-    border-color: var(--glass-highlight);
-}
-
-.nav-button-settings span {
-    font-size: 12px;
-    color: #ffffff;
-    pointer-events: none;
-}
-
-.nav-button-settings:active {
-    transform: scale(0.95);
-}
-
-.nav-button-ia {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-    padding: 10px;
-    position: relative;
-}
-
-.nav-button-ia span {
-    font-size: 12px;
-    color: #ffffff;
-    pointer-events: none;
-
-}
-
-.nav-button-ia:active {
-    transform: scale(0.95);
-}
-
-.nav-bg-editarPerfil {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: var(--side-badge-w);
-    height: var(--side-badge-h);
-    border-radius: 16px;
-    overflow: hidden;
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    z-index: -1;
-    transition: 0.25s ease;
-}
-
-/* ===== Botão Editar Perfil ===== */
-.profile-button {
-    background: none;
-    border: none;
-    font-size: 12px;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 8px;
-    transition: opacity 0.3s ease, background 0.3s ease, color 0.3s ease;
-    line-height: 1.2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.profile-button:hover .nav-bg-editarPerfil {
-    background-color: var(--glass-bg-hover);
-    border-color: var(--glass-highlight);
-}
-
-.profile-button:active {
-    transform: scale(0.95);
 }
 
 
@@ -971,4 +725,473 @@ body.animations-off *::after {
     .welcome-section {
         display: none;
     }
+}
+/* ===== Pontos no modal de perfil ===== */
+.profile-points {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 4px 0 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+}
+
+.profile-points-total {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 96px;
+}
+
+.profile-points-total strong {
+    font-size: 28px;
+    color: #0fa;
+    text-shadow: 0 0 8px rgba(0, 255, 170, 0.5);
+}
+
+.profile-points-total span {
+    font-size: 12px;
+    color: #c9d4e0;
+}
+
+.profile-points-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    display: grid;
+    gap: 4px;
+}
+
+.profile-points-list li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #e0e0e0;
+}
+
+/* ===== Card principal: lição em destaque (arte à esquerda, texto à direita, bolinhas e ação embaixo) ===== */
+.welcome-section.trilha {
+    --tema: #00eaff;
+    --arte: clamp(130px, 19vh, 190px);
+    --z: 2.4; /* ampliação da pixel art da lição 1 */
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(6px, 1.2vh, 12px);
+    padding: clamp(12px, 2vh, 20px) clamp(14px, 1.8vw, 24px) clamp(10px, 1.6vh, 16px);
+    border-radius: 22px;
+    border: none;
+    /* destaque: vidro tingido de azul e roxo, com brilhos difusos */
+    background:
+        radial-gradient(circle at 8% 0%, rgba(0, 234, 255, 0.28), transparent 42%),
+        radial-gradient(circle at 92% 110%, rgba(178, 140, 255, 0.42), transparent 48%),
+        radial-gradient(circle at 55% 50%, rgba(80, 60, 200, 0.20), transparent 65%),
+        linear-gradient(135deg, rgba(18, 40, 110, 0.80) 0%, rgba(44, 22, 104, 0.80) 100%);
+    box-shadow:
+        0 10px 40px rgba(60, 30, 160, 0.45),
+        0 0 30px color-mix(in srgb, var(--tema) 22%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* borda em gradiente animada (ciano → azul → roxo → rosa) */
+.welcome-section.trilha::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: linear-gradient(120deg, #00eaff, #6a7dff, #b28cff, #ff7ad9, #00eaff);
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: trilha-borda 8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes trilha-borda {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+
+/* --- corpo: arte + texto --- */
+.trilha-corpo {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2vw, 26px);
+}
+
+.trilha-arte {
+    flex: none;
+    width: var(--arte);
+    height: var(--arte);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--tema) 60%, transparent);
+    box-shadow: 0 6px 24px rgba(4, 6, 24, 0.5), inset 0 0 24px color-mix(in srgb, var(--tema) 20%, transparent);
+    background: radial-gradient(circle at 50% 40%, rgba(60, 90, 180, 0.9), rgba(10, 16, 44, 0.95));
+}
+
+/* Lição 1: Lito e Byte no piso do laboratório (pixel art dos sprites do jogo) */
+.trilha-arte-lab {
+    background:
+        radial-gradient(ellipse 60% 40% at 50% 78%, rgba(48, 248, 248, 0.28), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(48, 248, 248, 0.07) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(48, 248, 248, 0.07) 0 1px, transparent 1px 22px),
+        linear-gradient(180deg, #0a1e30 0%, #06101c 100%);
+}
+
+.trilha-arte-cena {
+    position: relative;
+    width: 72px;
+    height: 54px;
+    zoom: var(--z);
+    margin-top: 6px;
+}
+
+.arte-lito,
+.arte-byte {
+    position: absolute;
+    bottom: 0;
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+}
+
+/* quadro 0 = de frente, parado */
+.arte-lito {
+    left: 2px;
+    width: 32px;
+    height: 48px;
+    background-image: url("/img/home/licoes/lito.png");
+    background-size: 512px 144px;
+}
+
+.arte-byte {
+    right: 2px;
+    bottom: 2px;
+    width: 32px;
+    height: 32px;
+    background-image: url("/img/home/licoes/byte.png");
+    background-size: 640px 96px;
+}
+
+/* Lição 2: plaquinhas V e F */
+.trilha-arte-vf { gap: calc(var(--arte) * 0.06); }
+
+.trilha-arte-vf b,
+.trilha-arte-vf i {
+    font: 700 calc(var(--arte) * 0.3) / 1 var(--fonte-titulo, sans-serif);
+    font-style: normal;
+    padding: calc(var(--arte) * 0.07) calc(var(--arte) * 0.08);
+    border-radius: 14px;
+    color: #04121c;
+    box-shadow: 0 6px 16px rgba(4, 6, 24, 0.45);
+}
+
+.trilha-arte-vf b { background: #0fa; transform: rotate(-6deg); }
+.trilha-arte-vf i { background: #ff5a7a; transform: rotate(6deg); }
+
+.trilha-info { flex: 1; min-width: 0; }
+
+.trilha-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tema) 18%, transparent);
+    border: 1px solid var(--tema);
+    color: var(--tema);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.trilha-titulo {
+    margin: 6px 0 4px;
+    font-size: clamp(26px, 3.3vw, 38px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #ffffff;
+}
+
+.trilha-resumo {
+    margin: 0;
+    font-size: clamp(16px, 1.95vw, 21px);
+    font-weight: 600;
+    line-height: 1.35;
+    color: #f0f5fb;
+}
+
+.trilha-descricao {
+    margin: 4px 0 0;
+    font-size: clamp(14px, 1.55vw, 17px);
+    line-height: 1.4;
+    color: #c3d0e4;
+}
+
+/* --- rodapé: bolinhas no centro, pontos/barra/botão à direita --- */
+.trilha-rodape {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 12px;
+}
+
+.trilha-pontinhos {
+    grid-column: 2;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.trilha-ponto {
+    --tema: #00eaff;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.trilha-ponto:hover { transform: scale(1.2); border-color: var(--tema); }
+.trilha-ponto.is-feita { border-color: #0fa; background: rgba(0, 255, 170, 0.35); }
+.trilha-ponto.is-atual { transform: scale(1.25); border-color: var(--tema); background: var(--tema); box-shadow: 0 0 10px var(--tema); }
+.trilha-ponto.is-bloqueada { opacity: 0.45; }
+.trilha-ponto.is-breve { opacity: 0.55; border-style: dashed; }
+.trilha-ponto.is-breve.is-atual { opacity: 1; border-style: solid; }
+
+/* "Em breve": ponto de interrogação grande no lugar da arte */
+.trilha-arte-breve span {
+    font: 700 calc(var(--arte) * 0.55) / 1 var(--fonte-titulo, sans-serif);
+    color: var(--tema);
+    opacity: 0.85;
+    animation: trilha-flutuar 2.6s ease-in-out infinite;
+}
+
+@keyframes trilha-flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.trilha-acao {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: clamp(200px, 22vw, 270px);
+}
+
+.trilha-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #dbe4ee;
+}
+
+.trilha-pontos { color: #ffd54a; font-weight: 800; white-space: nowrap; }
+.trilha-pct { white-space: nowrap; }
+
+.trilha-barra {
+    flex: 1;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.trilha-barra > div {
+    height: 100%;
+    background: linear-gradient(90deg, #0fa, #00eaff, #b28cff);
+    transition: width 0.4s ease-in-out;
+}
+
+.trilha-concluida { color: #0fa; font-weight: 700; }
+
+.trilha-cta {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--tema), color-mix(in srgb, var(--tema) 45%, #7b5cff));
+    color: #04121c;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--tema) 45%, transparent);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.trilha-cta:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+
+.trilha-cta:disabled {
+    background: rgba(255, 255, 255, 0.12);
+    color: #9fb3c8;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.trilha-vazia { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.trilha-vazia h2 { margin: 0; font-size: clamp(18px, 2.4vw, 26px); }
+.trilha-vazia p { margin: 0; color: #dbe4ee; }
+
+/* Tema escuro (body.theme-contrast): o card troca o vidro azul/roxo por um vidro quase preto, como o fundo */
+body.theme-contrast .welcome-section.trilha {
+    background:
+        radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--tema) 12%, transparent), transparent 42%),
+        radial-gradient(circle at 92% 110%, rgba(139, 92, 246, 0.16), transparent 48%),
+        linear-gradient(135deg, rgba(10, 12, 32, 0.92) 0%, rgba(14, 12, 38, 0.92) 100%);
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.55),
+        0 0 24px color-mix(in srgb, var(--tema) 12%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+body.theme-contrast .welcome-section.trilha::after { opacity: 0.55; }
+body.theme-contrast .trilha-descricao { color: #aab6cc; }
+body.theme-contrast .trilha-barra { background: rgba(255, 255, 255, 0.08); }
+
+/* Telas mais baixas: card mais compacto para Jogos e Cursos caberem sem scroll */
+@media (max-height: 880px) {
+    .welcome-section.trilha { --arte: 128px; --z: 1.7; gap: 4px; padding: 10px 16px 8px; }
+    .trilha-titulo { margin: 4px 0 2px; font-size: 25px; }
+    .trilha-resumo { font-size: 16px; }
+    .trilha-descricao { margin-top: 2px; font-size: 14px; line-height: 1.3; }
+    .trilha-tag { font-size: 11.5px; padding: 2px 8px; }
+    .trilha-cta { padding: 8px 16px; font-size: 16px; }
+    .trilha-acao { gap: 5px; }
+}
+
+@media (max-height: 700px) {
+    .welcome-section.trilha { --arte: 104px; --z: 1.35; padding: 8px 14px 6px; }
+    .trilha-titulo { font-size: 22px; }
+    .trilha-resumo { font-size: 15px; }
+    .trilha-descricao { font-size: 13.5px; line-height: 1.25; }
+    .trilha-cta { padding: 6px 14px; font-size: 15px; }
+}
+
+/* Altura de até 640px (ex.: notebook 1280x720 com barra do navegador): ícones de jogos e cursos menores */
+@media (max-height: 640px) {
+    .card-button { padding: 6px 8px; }
+    .card-button img,
+    .course-zoom img { max-height: 54px; }
+}
+
+/* Sidebar em telas baixas: "Sair" continua afastado, mas sem sair da tela */
+/* ===== Sidebar: só ícones; abre por cima da home ao passar o mouse ===== */
+:root {
+    --side-w: 76px;          /* largura recolhida (reservada no layout pelo padding do body) */
+    --side-w-aberta: 248px;  /* largura aberta: fica POR CIMA da home, não empurra nada */
+}
+
+body {
+    padding-left: calc(var(--side-w) + 8px);
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--side-w);
+    height: 100svh;
+    padding: clamp(12px, 2.5vh, 28px) 0 clamp(8px, 1.5vh, 16px);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: clamp(4px, 1.2vh, 12px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: transparent;
+    border-right: 1px solid transparent;
+    transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.28s ease, box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar:hover,
+.sidebar:focus-within {
+    width: var(--side-w-aberta);
+    background: linear-gradient(180deg, rgba(12, 18, 52, 0.94), rgba(40, 20, 90, 0.94));
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-right-color: rgba(120, 160, 255, 0.25);
+    box-shadow: 12px 0 40px rgba(4, 6, 24, 0.55);
+}
+
+.side-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 10px;
+    /* ícone de 32px centralizado na faixa recolhida: 10 (margem) + 12 (padding) + 16 (metade) = 38 = 76/2 */
+    padding: 9px 12px;
+    border: none;
+    border-radius: 14px;
+    background: none;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: left;
+    transition: background 0.2s ease;
+}
+
+.side-item:hover,
+.side-item:focus-visible {
+    background: rgba(255, 255, 255, 0.10);
+    outline: none;
+}
+
+.side-item.is-ativo { background: rgba(0, 234, 255, 0.10); }
+
+.side-item img {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 0 5px rgba(0, 234, 255, 0.45)) drop-shadow(0 0 9px rgba(162, 0, 255, 0.35));
+    transition: transform 0.2s ease;
+}
+
+.side-item:hover img { transform: scale(1.08); }
+
+.side-rotulo {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.sidebar:hover .side-rotulo,
+.sidebar:focus-within .side-rotulo {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.06s;
+}
+
+/* "Sair" fixo no rodapé da sidebar */
+.side-sair { margin-top: auto; }
+
+@media (max-height: 720px) {
+    .side-item { padding-top: 7px; padding-bottom: 7px; }
 }

@@ -1,98 +1,41 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code when working with this repository.
+Guia para assistentes de IA que trabalham neste repositório (Quebra Código).
 
-## Architecture
+**Leia primeiro `docs/PROMPT-COLABORADORES.md` (na raiz do repositório).** Ele descreve a arquitetura, as áreas
+protegidas e como acrescentar funcionalidades sem alterar o que já existe. As regras dele valem aqui.
 
-**Three-layer architecture** with one-way data flow (top to bottom only):
+## Resumo
 
-| Layer | Runs On | Components | May Import | Must NOT Import |
-|-------|---------|------------|------------|-----------------|
-| **Frontend** | Browser | Components, Hooks, States | React, Zod, Jotai, Actions | Drizzle, Integrations, server-only |
-| **Backend** | Server | Actions, Routes | Integrations, auth utilities | React, Jotai, direct DB access |
-| **Infrastructure** | Server | Integrations, Models | Drizzle, external APIs | React, Actions, Hooks |
+- Plataforma educacional de lógica de programação: trilha de lições narrativas, jogos de lógica e cursos de linguagens.
+- **Back-end:** Java 21 + Spring Boot (porta 8150), JPA/Hibernate, PostgreSQL. Código em `src/main/java/br/com/user/`
+  (`api/` controllers, `service/` regras, `model/` entidades, `repo/` repositórios, `security/` filtro de sessão, `game/` regras dos jogos).
+- **Front React (Vite, porta 5173):** `frontend/src/pages/` (home, login, cadastro, senha) e `frontend/src/motor/`
+  (motor da Lição 1, Phaser + React). `npm run build` escreve em `src/main/resources/static/`.
+- **Estático (HTML/CSS/JS puro):** `src/main/resources/static/games/` (jogos e Lição 2) e `static/courses/` + `static/js/course.js` (cursos).
 
-## Project Structure
+## Regra principal
 
-```
-app/
-  /(landing-page)/     # Public pages (NO auth)
-  /(app)/              # Authenticated pages (LOGIN REQUIRED)
-  /admin/              # Admin pages (LOGIN + ADMIN ROLE)
-  /auth/               # Auth pages (signin, signup, etc.)
-  /api/                # API routes
-db/                    # Schema + migrations
-lib/                   # Utilities, auth, testing libs
-shared/                # Models + Integrations
-components/ui/         # shadcn/ui components
-```
+Não altere, mova nem apague o que já existe, principalmente o **motor de lições** (`frontend/src/motor/`).
+Funcionalidades novas entram como arquivos novos; quando um arquivo existente precisar de uma linha (registrar um item
+numa lista), acrescente só essa entrada. Em caso de dúvida, pergunte antes.
 
-### Behavior Structure
-
-Features are organized by behavior:
-
-```
-app/[page]/behaviors/[behavior-name]/
-  [behavior-name].action.ts      # Server action (atomic)
-  route.ts                       # Route endpoint (streaming)
-  use-[behavior-name].ts         # React hook
-  state.ts                       # Behavior-specific state (optional)
-  tests/
-    [behavior-name].spec.ts      # E2E test
-    [behavior-name].action.test.ts
-    [behavior-name].route.test.ts
-```
-
-A behavior has either an action OR a route, not both.
-
-## File Naming
-
-| Type | Pattern |
-|------|---------|
-| Server actions | `[name].action.ts` |
-| Routes | `route.ts` |
-| React hooks | `use-[name].ts` |
-| Components | `[Name].tsx` |
-| E2E tests | `[name].spec.ts` |
-| Action tests | `[name].action.test.ts` |
-| Route tests | `[name].route.test.ts` |
-| State files | `state.ts` |
-
-## Commands
+## Comandos
 
 ```bash
-# Dev
-npm run dev
-
-# Testing
-npm run test             # Unit tests
-npm run spec             # Playwright E2E tests
+mvn test                                         # testes do back-end (rodar em app/)
+node --test src/test/js/legacy-front.test.mjs    # testes do JS estático (rodar em app/)
+cd frontend && npm run dev                       # front em desenvolvimento (precisa do back-end na 8150)
+cd frontend && npm run build                     # gera o front em src/main/resources/static/
+mvn spring-boot:run                              # back-end
 ```
 
-## Testing
+Todos os testes devem continuar passando antes de concluir qualquer tarefa.
 
-**Philosophy**: Test real code with real database, minimal mocking.
+## Pegadinhas
 
-**Rules**:
-- NO mocking in Playwright tests
-- NO `toHaveBeenCalled` — test outcomes, not implementation
-- USE test database, not mocks
-- Start with ONE test, expand later
-- Use PreDB/PostDB for deterministic state
-
-## Authentication
-
-**Supabase Auth** via `@supabase/ssr`:
-- Clients: `lib/supabase/server.ts`, `lib/supabase/client.ts`
-- Middleware: `lib/supabase/middleware.ts` guards `/(app)/*` and `/admin/*`
-
-## Design System
-
-Before writing any UI code:
-- Check `components/` subdirectories for existing components
-- Use semantic color tokens (`bg-primary`, `text-muted-foreground`) — never hardcode colors
-- Use shadcn/ui primitives before creating custom components
-
-## Package Management
-
-Default: **npm**. Project was scaffolded by `gpl init` with `--pm` flag preserving choice.
+- O build do Vite **não** copia `frontend/public/`: ao mudar `public/css/home.css`, `login.css` ou `cadastro.css`,
+  copie também para `src/main/resources/static/css/`.
+- O Spring serve os arquivos de `target/classes/static`; depois de mudar algo em `static/` sem reiniciar, copie o arquivo para lá
+  (ou rode `mvn process-resources`).
+- Textos para o usuário em português do Brasil; nomes de funções e variáveis em português, como no restante do código.

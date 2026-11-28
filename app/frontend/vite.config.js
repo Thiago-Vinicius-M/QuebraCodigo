@@ -31,6 +31,8 @@ export default defineConfig({
         cadastro: resolve(__dirname, "cadastro.html"),
         "forgot-password": resolve(__dirname, "forgot-password.html"),
         "reset-password": resolve(__dirname, "reset-password.html"),
+        // Lição 1 (história do Lito e do Byte): sai em static/motor/index.html
+        motor: resolve(__dirname, "motor/index.html"),
       },
     },
   },
@@ -51,6 +53,8 @@ export default defineConfig({
       "/js": backendTarget,
       "/games": backendTarget,
       "/courses": backendTarget,
+      // CSS da página de cursos: fica só no back-end (não há cópia em public/css)
+      "/css/course.css": backendTarget,
       "/img/home/jogos": backendTarget,
       "/img/home/cursos": backendTarget,
     },

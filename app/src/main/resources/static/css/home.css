@@ -5,13 +5,75 @@
     box-sizing: border-box;
 }
 
-html, body {
+/* #root (React) também precisa de altura: sem ela o .container cresce com o conteúdo
+   e a página passa da tela (sem scroll, os cursos ficavam cortados). */
+html, body, #root {
     height: 100%;
+}
+
+/* ===== Liquid Glass (tokens compartilhados por todos os painéis/cards) ===== */
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.10);
+    --glass-bg-hover: rgba(255, 255, 255, 0.18);
+    --glass-border: rgba(255, 255, 255, 0.28);
+    --glass-highlight: rgba(255, 255, 255, 0.55);
+    --glass-blur: blur(28px) saturate(180%);
+    --glass-shadow: 0 8px 32px rgba(4, 6, 24, 0.35);
+}
+
+/* brilho líquido em movimento contínuo por cima do vidro
+   (o pseudo-elemento não extrapola a caixa: só o gradiente "escorre"
+   dentro dele via background-position, então não cria scroll extra
+   em containers com overflow, como a sidebar) */
+.welcome-section::before,
+.card::before,
+.card-button::before,
+.continue-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.4) 45%,
+        rgba(255, 255, 255, 0.6) 50%,
+        rgba(255, 255, 255, 0.4) 55%,
+        rgba(255, 255, 255, 0) 70%
+    );
+    background-size: 300% 300%;
+    background-position: 0% 50%;
+    pointer-events: none;
+    /* uma passada (~3s) a cada 40s */
+    animation: liquid-sheen 40s ease-in-out infinite;
+}
+
+@keyframes liquid-sheen {
+    /* nas duas pontas o reflexo fica fora do card; só a passada de 0% a 7.5% aparece */
+    0% { background-position: 0% 50%; }
+    7.5% { background-position: 100% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+/* varredura em onda pelos cards, um pouco defasada entre eles */
+.cards-grid > .card-button:nth-child(1)::before { animation-delay: 0s; }
+.cards-grid > .card-button:nth-child(2)::before { animation-delay: .3s; }
+.cards-grid > .card-button:nth-child(3)::before { animation-delay: .6s; }
+.cards-grid > .card-button:nth-child(4)::before { animation-delay: .9s; }
+.cards-grid > .card-button:nth-child(5)::before { animation-delay: 1.2s; }
+.cards-grid > .card-button:nth-child(6)::before { animation-delay: 1.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-section::before,
+    .card::before,
+    .card-button::before,
+    .continue-button::before {
+        animation: none;
+    }
 }
 
 /* ===== Estrutura geral ===== */
 body {
-    font-family: 'Roboto', 'Sofia Sans', sans-serif;
+    font-family: var(--fonte-texto, 'Nunito', sans-serif);
     color: #fff;
     background: linear-gradient(180deg,
     #0A0F2C 0%,
@@ -20,58 +82,12 @@ body {
     #3A1F78 70%,
     #5C2D91 100%);
     height: 100svh;
-    padding-left: clamp(72px, 8vw, 120px);
     overflow: hidden;
 }
 
 h2 {
     margin-top: 8px;
 }
-
-/* ===== Liquid Glass (fundo animado das superfícies de vidro) ===== */
-@keyframes liquidGlassFlow {
-    0% {
-        background-position: -30% -20%, 15% 5%, 85% 95%, 0 0;
-    }
-    100% {
-        background-position: 130% 90%, 30% 25%, 70% 75%, 0 0;
-    }
-}
-
-/* Faixa de brilho que atravessa o vidro (o "reflexo" que fica passando).
-   .welcome-section e .card-button já têm position:relative + overflow:hidden
-   nas próprias regras; .sidebar é position:fixed, que também serve de contexto. */
-.sidebar::before,
-.welcome-section::before,
-.card-button::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(100deg,
-        transparent 30%,
-        rgba(255, 255, 255, 0.55) 48%,
-        rgba(255, 255, 255, 0.15) 52%,
-        transparent 70%);
-    transform: translateX(-160%) skewX(-12deg);
-    animation: liquidSweep 4.5s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 2;
-}
-
-@keyframes liquidSweep {
-    0% { transform: translateX(-160%) skewX(-12deg); }
-    45% { transform: translateX(160%) skewX(-12deg); }
-    100% { transform: translateX(160%) skewX(-12deg); }
-}
-
-.welcome-section::before { animation-delay: 0.6s; }
-.sidebar::before { animation-duration: 6s; }
-
-.card-button:nth-child(2n)::before { animation-delay: 0.9s; animation-duration: 5s; }
-.card-button:nth-child(3n)::before { animation-delay: 1.6s; animation-duration: 4s; }
-.card-button:nth-child(4n)::before { animation-delay: 0.3s; animation-duration: 5.5s; }
-.card-button:nth-child(5n)::before { animation-delay: 2.1s; }
-
 
 .container {
     display: flex;
@@ -87,104 +103,6 @@ h2 {
 
 .container a {
     text-decoration: none;
-}
-
-/* ===== Sidebar ===== */
-.sidebar {
-    /* tamanhos unificados de ícone e badge (usados por TODOS os botões) */
-    --side-icon: clamp(30px, 3.6vw, 46px);
-    --side-badge-w: clamp(46px, 5.4vw, 56px);
-    --side-badge-h: clamp(38px, 4.4vw, 44px);
-
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: clamp(72px, 8vw, 100px);
-    height: 100svh;
-    padding: clamp(12px, 2.5vh, 28px) 0 clamp(8px, 1.5vh, 16px);
-    background:
-        linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.35) 48%, rgba(255,255,255,0.06) 54%, rgba(255,255,255,0) 65%) no-repeat,
-        radial-gradient(45% 45% at 25% 15%, rgba(0,234,255,0.28), transparent 70%) no-repeat,
-        radial-gradient(45% 45% at 75% 90%, rgba(162,0,255,0.26), transparent 70%) no-repeat,
-        rgba(0, 0, 0, 0.2);
-    background-size: 260% 260%, 180% 180%, 180% 180%, 100% 100%;
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border-right: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
-    animation: liquidGlassFlow 14s ease-in-out infinite alternate;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    /* itens alinhados ao topo com espaçamento fixo e confortável entre eles
-       (sem esticar pela sidebar inteira). */
-    justify-content: flex-start;
-    gap: clamp(10px, 1.8vh, 20px);
-    text-align: center;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.sidebar .profile-icon {
-    width: 23px;
-    height: 23px;
-    background: #BABABA;
-    border-radius: 50%;
-    margin-bottom: 10px;
-}
-
-.sidebar p {
-    font-size: 12px;
-    color: #BABABA;
-    margin-bottom: 10px;
-}
-
-.sidebar span {
-    font-size: 12px;
-}
-
-.sidebar .nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-}
-
-.sidebar .nav-item span {
-    font-size: 12px;
-    color: #BABABA;
-}
-
-/* tamanho unificado para TODOS os ícones da sidebar.
-   Os ícones são SVGs de linha (viewBox 24×24, mesma espessura e gradiente
-   neon do sistema) — caixa quadrada igual + brilho neon padronizado para
-   ficarem visualmente idênticos em tamanho e estilo. */
-.sidebar .nav-button img,
-.nav-link .nav-button img,
-.nav-button-settings img,
-.nav-button-ia img,
-.profile-button img {
-    width: var(--side-icon);
-    height: var(--side-icon);
-    max-width: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    filter: drop-shadow(0 0 5px rgba(0, 234, 255, 0.45))
-            drop-shadow(0 0 9px rgba(162, 0, 255, 0.35));
-    transition: filter 0.25s ease, transform 0.25s ease;
-}
-
-/* leve realce ao passar o mouse */
-.nav-button:hover img,
-.nav-link:hover img,
-.nav-button-settings:hover img,
-.nav-button-ia:hover img,
-.profile-button:hover img {
-    filter: drop-shadow(0 0 7px rgba(0, 234, 255, 0.7))
-            drop-shadow(0 0 12px rgba(162, 0, 255, 0.55));
-    transform: scale(1.06);
 }
 
 /* ===== Viewport (layout fluido — substitui o antigo hack de transform:scale) ===== */
@@ -232,7 +150,7 @@ h2 {
     color: #a200ff
 }
 
-.content, .sidebar {
+.content {
     transition: opacity .5s ease, transform .5s ease;
 }
 
@@ -243,54 +161,18 @@ h2 {
     gap: clamp(8px, 1.2vw, 12px);
     position: relative;
     overflow: hidden;
-    background:
-        linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.4) 48%, rgba(255,255,255,0.08) 54%, rgba(255,255,255,0) 65%) no-repeat,
-        radial-gradient(45% 45% at 22% 20%, rgba(0,234,255,0.32), transparent 70%) no-repeat,
-        radial-gradient(45% 45% at 82% 85%, rgba(162,0,255,0.3), transparent 70%) no-repeat,
-        rgba(255, 255, 255, 0.15);
-    background-size: 260% 260%, 170% 170%, 170% 170%, 100% 100%;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 8px rgba(0, 0, 0, 0.12);
-    animation: liquidGlassFlow 11s ease-in-out infinite alternate;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--glass-shadow);
     border-radius: 18px;
     margin-top: 2px;
     padding: clamp(4px, 1vh, 8px) clamp(8px, 1.2vw, 12px);
     flex: none;
 }
 
-/* liquid glass fica na própria caixa (.welcome-section); as faces do flip são
-   transparentes e a face escondida some via visibility (regras .is-flipped) */
-.welcome-section.lesson-flip {
-    padding: 0;
-    gap: 0;
-    /* overflow:hidden aqui impede o verso do flip 3D de aparecer (Chrome) */
-    overflow: visible;
-}
-
-/* sem overflow:hidden a faixa de brilho não pode atravessar a caixa (vazaria):
-   ela fica parada, com os cantos da caixa, e o reflexo anda pelo fundo */
-.welcome-section.lesson-flip::before {
-    border-radius: inherit;
-    transform: none;
-    /* mesma faixa do original (40% da largura), num fundo 3x mais largo */
-    background: linear-gradient(100deg,
-        transparent 43.3%,
-        rgba(255, 255, 255, 0.55) 49.3%,
-        rgba(255, 255, 255, 0.15) 50.7%,
-        transparent 56.7%);
-    background-size: 300% 100%;
-    background-repeat: no-repeat;
-    animation-name: liquidSweepBg;
-}
-
-@keyframes liquidSweepBg {
-    0% { background-position: 100% 0; }
-    45% { background-position: 0% 0; }
-    100% { background-position: 0% 0; }
-}
-
-.welcome-section .lesson-flip-front img,
-.lesson-flip-face img#lesson-hero-img {
+.welcome-section img {
     width: clamp(88px, 13vh, 160px);
     height: clamp(88px, 13vh, 160px);
     border-radius: 18px;
@@ -339,6 +221,10 @@ h2 {
     line-height: 1.3;
 }
 
+.lesson-error {
+    color: #ff8a8a;
+}
+
 .welcome-text {
     position: relative;
     color: #E0E0E0;
@@ -353,6 +239,7 @@ h2 {
     width: 90%;
     height: 8px;
     background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--glass-border);
     border-radius: 4px;
     margin-bottom: 0;
     overflow: hidden;
@@ -367,164 +254,26 @@ h2 {
 }
 
 .continue-button {
+    position: relative;
+    overflow: hidden;
     padding: clamp(6px, 1vh, 10px) clamp(12px, 1.6vw, 20px);
     font-size: clamp(12px, 1.3vw, 14px);
-    background: linear-gradient(135deg, #1C2E6C, #3A1F78);
-    border: none;
+    background: linear-gradient(135deg, rgba(28, 46, 108, 0.55), rgba(58, 31, 120, 0.55));
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(4, 6, 24, 0.35);
     border-radius: 8px;
     color: white;
     cursor: pointer;
     white-space: nowrap;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .continue-button:hover {
-    opacity: 0.9;
-}
-
-/* ===== Card da lição com flip ===== */
-.lesson-flip {
-    perspective: 1200px;
-    display: block;
-    padding: 0;
-}
-
-.lesson-flip-inner {
-    position: relative;
-    width: 100%;
-    min-height: clamp(140px, 22vh, 220px);
-    transform-style: preserve-3d;
-    transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
-}
-
-.lesson-flip.is-flipped .lesson-flip-inner {
-    transform: rotateY(180deg);
-}
-
-.lesson-flip-face {
-    display: flex;
-    align-items: center;
-    gap: clamp(8px, 1.2vw, 12px);
-    width: 100%;
-    min-height: clamp(140px, 22vh, 220px);
-    padding: clamp(4px, 1vh, 8px) clamp(8px, 1.2vw, 12px);
-    border-radius: 18px;
-    background: transparent;
-    border: none;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
-
-/* frente no fluxo: a caixa cresce até caber o conteúdo (o liquid glass da
-   .welcome-section tem overflow:hidden e cortaria título/botão). O verso
-   continua absoluto, ocupando a mesma área. */
-.lesson-flip-front {
-    position: relative;
-    transform: rotateY(0deg);
-}
-
-.lesson-flip-back {
-    position: absolute;
-    inset: 0;
-    transform: rotateY(180deg);
-    justify-content: center;
-    align-items: center;
-}
-
-.lesson-flip.is-flipped .lesson-flip-front {
-    pointer-events: none;
-    visibility: hidden;
-}
-
-.lesson-flip:not(.is-flipped) .lesson-flip-back {
-    pointer-events: none;
-    visibility: hidden;
-}
-
-.lesson-game-launch {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    text-decoration: none;
-    color: #fff;
-    padding: 0;
-    margin: 0;
-    width: auto;
-    height: auto;
-    appearance: none;
-    -webkit-appearance: none;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    outline: none;
-    box-shadow: none;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-user-select: none;
-    user-select: none;
-    transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.lesson-game-launch:hover,
-.lesson-game-launch:focus,
-.lesson-game-launch:focus-visible,
-.lesson-game-launch:active,
-.lesson-game-launch:visited {
-    transform: scale(1.06);
-    color: #fff;
-    background: none;
-    border: 0;
-    outline: none;
-    box-shadow: none;
-    filter: drop-shadow(0 0 16px rgba(0, 234, 255, 0.35));
-}
-
-.welcome-section .lesson-game-launch img,
-.lesson-flip-back img,
-.lesson-game-launch img {
-    width: auto;
-    height: clamp(96px, 16vh, 168px);
-    max-width: min(42vw, 180px);
-    aspect-ratio: auto;
-    object-fit: contain;
-    display: block;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    box-shadow: none;
-    outline: none;
-    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
-    pointer-events: none;
-    -webkit-user-drag: none;
-}
-
-.lesson-game-launch strong {
-    font-size: clamp(15px, 1.8vw, 20px);
-    font-weight: 600;
-    text-align: center;
-    pointer-events: none;
-    text-shadow: 0 0 10px rgba(0, 234, 255, 0.25);
-}
-
-.lesson-back-close {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    border: none;
-    background: rgba(0, 0, 0, 0.35);
-    color: #fff;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 16px;
-    line-height: 1;
-}
-
-.lesson-back-close:hover {
-    background: rgba(0, 0, 0, 0.5);
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(28, 46, 108, 0.7), rgba(58, 31, 120, 0.7));
+    border-color: var(--glass-highlight);
 }
 /* ===== Seções de cards ===== */
 .cards-section {
@@ -656,12 +405,17 @@ h2 {
 }
 
 .card {
-    background: rgba(255, 255, 255, 0.15);
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--glass-shadow);
     border-radius: 24px;
-    backdrop-filter: blur(40px);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     text-align: center;
     padding: 15px;
-    transition: transform 0.3s ease, background 0.3s ease;
+    transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .card img {
@@ -672,34 +426,32 @@ h2 {
 }
 
 .card p {
-    font-family: 'Bungee Inline', sans-serif;
+    font-family: var(--fonte-titulo, sans-serif);
+    font-weight: 600;
     font-size: 16px;
     color: white;
 }
 
 .card:hover {
     transform: scale(1.05);
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-highlight);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 36px rgba(4, 6, 24, 0.4);
 }
 
 /* ===== Botões dos cards ===== */
 .card-button {
     position: relative;
     overflow: hidden;
-    background:
-        linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.4) 48%, rgba(255,255,255,0.08) 54%, rgba(255,255,255,0) 65%) no-repeat,
-        radial-gradient(45% 45% at 25% 20%, rgba(0,234,255,0.3), transparent 70%) no-repeat,
-        radial-gradient(45% 45% at 80% 85%, rgba(162,0,255,0.28), transparent 70%) no-repeat,
-        rgba(255, 255, 255, 0.15);
-    background-size: 260% 260%, 180% 180%, 180% 180%, 100% 100%;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 6px rgba(0, 0, 0, 0.12);
-    animation: liquidGlassFlow 9s ease-in-out infinite alternate;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--glass-shadow);
     border-radius: 20px;
-    backdrop-filter: blur(40px);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     text-align: center;
     padding: clamp(10px, 1.6vh, 18px) clamp(8px, 1vw, 14px);
-    transition: transform 0.3s ease, filter 0.3s ease;
+    transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
     cursor: pointer;
     /* card compacto: largura cheia da coluna, mas a ALTURA passa a ser a do
        conteúdo (ícone + rótulo) — antes esticava p/ preencher a tela toda,
@@ -737,8 +489,10 @@ h2 {
 }
 
 .card-button p {
-    font-family: 'Bungee Inline', sans-serif;
-    font-size: clamp(11px, 1.4vw, 16px);
+    font-family: var(--fonte-titulo, sans-serif);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-size: clamp(12px, 1.4vw, 17px);
     color: white;
     margin: 0;
     flex: none;
@@ -746,148 +500,14 @@ h2 {
 
 .card-button:hover {
     transform: scale(1.05);
-    filter: brightness(1.18) saturate(1.15);
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-highlight);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 36px rgba(4, 6, 24, 0.4);
 }
 
 .card-button:active {
     transform: scale(0.98);
-    filter: brightness(0.95);
-}
-
-/* ===== Botões da navbar ===== */
-.nav-button {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-    padding: 10px;
-    position: relative;
-}
-
-.nav-button:hover .nav-bg,
-.nav-link:hover .nav-bg {
-    background-color: rgba(255, 255, 255, 0.12);
-}
-
-.nav-button span {
-    font-size: 12px;
-    color: #ffffff;
-    pointer-events: none;
-}
-
-.nav-button:active {
-    transform: scale(0.95);
-}
-
-.icon-wrapper {
-    position: relative;
-    width: fit-content;
-    height: fit-content;
-}
-
-.nav-bg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: var(--side-badge-w);
-    height: var(--side-badge-h);
-    border-radius: 16px;
-    /* sem fundo atrás dos ícones (pedido); realce só no hover */
-    background: transparent;
-    backdrop-filter: none;
-    z-index: -1;
-    transition: 0.25s ease;
-}
-
-.nav-button-settings {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-    padding: 10px;
-    position: relative;
-}
-
-.nav-button-settings:hover .nav-bg {
-    background-color: rgba(255, 255, 255, 0.12);
-}
-
-.nav-button-settings span {
-    font-size: 12px;
-    color: #ffffff;
-    pointer-events: none;
-}
-
-.nav-button-settings:active {
-    transform: scale(0.95);
-}
-
-.nav-button-ia {
-    background: none;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0.8;
-    cursor: pointer;
-    padding: 10px;
-    position: relative;
-}
-
-.nav-button-ia span {
-    font-size: 12px;
-    color: #ffffff;
-    pointer-events: none;
-
-}
-
-.nav-button-ia:active {
-    transform: scale(0.95);
-}
-
-.nav-bg-editarPerfil {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: var(--side-badge-w);
-    height: var(--side-badge-h);
-    border-radius: 16px;
-    /* sem fundo atrás do ícone (pedido); realce só no hover */
-    background: transparent;
-    backdrop-filter: none;
-    z-index: -1;
-    transition: 0.25s ease;
-}
-
-/* ===== Botão Editar Perfil ===== */
-.profile-button {
-    background: none;
-    border: none;
-    font-size: 12px;
-    cursor: pointer;
-    padding: 10px;
-    border-radius: 8px;
-    transition: opacity 0.3s ease, background 0.3s ease, color 0.3s ease;
-    line-height: 1.2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.profile-button:hover .nav-bg-editarPerfil {
-    background-color: rgba(255, 255, 255, 0.12);
-}
-
-.profile-button:active {
-    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.24);
 }
 
 
@@ -1056,17 +676,10 @@ body.theme-contrast {
         linear-gradient(180deg, #05060F 0%, #07091A 35%, #0A0D24 70%, #0C0F2C 100%);
     background-attachment: fixed;
 }
-body.glass-off .sidebar,
 body.glass-off .card-button,
 body.glass-off .welcome-section {
     backdrop-filter: none;
     background: rgba(20, 25, 65, 0.95);
-    animation: none;
-}
-body.glass-off .sidebar::before,
-body.glass-off .card-button::before,
-body.glass-off .welcome-section::before {
-    display: none;
 }
 body.compact-cards .cards-grid { gap: 8px; }
 body.compact-cards .card-button { padding: 8px; }
@@ -1089,8 +702,7 @@ body.animations-off *::after {
         gap: 8px;
     }
 
-    .welcome-section .lesson-flip-front img,
-    .lesson-flip-face img#lesson-hero-img {
+    .welcome-section img {
         width: clamp(72px, 18vw, 120px);
         height: clamp(72px, 18vw, 120px);
     }
@@ -1113,4 +725,473 @@ body.animations-off *::after {
     .welcome-section {
         display: none;
     }
+}
+/* ===== Pontos no modal de perfil ===== */
+.profile-points {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 4px 0 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+}
+
+.profile-points-total {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 96px;
+}
+
+.profile-points-total strong {
+    font-size: 28px;
+    color: #0fa;
+    text-shadow: 0 0 8px rgba(0, 255, 170, 0.5);
+}
+
+.profile-points-total span {
+    font-size: 12px;
+    color: #c9d4e0;
+}
+
+.profile-points-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    display: grid;
+    gap: 4px;
+}
+
+.profile-points-list li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #e0e0e0;
+}
+
+/* ===== Card principal: lição em destaque (arte à esquerda, texto à direita, bolinhas e ação embaixo) ===== */
+.welcome-section.trilha {
+    --tema: #00eaff;
+    --arte: clamp(130px, 19vh, 190px);
+    --z: 2.4; /* ampliação da pixel art da lição 1 */
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(6px, 1.2vh, 12px);
+    padding: clamp(12px, 2vh, 20px) clamp(14px, 1.8vw, 24px) clamp(10px, 1.6vh, 16px);
+    border-radius: 22px;
+    border: none;
+    /* destaque: vidro tingido de azul e roxo, com brilhos difusos */
+    background:
+        radial-gradient(circle at 8% 0%, rgba(0, 234, 255, 0.28), transparent 42%),
+        radial-gradient(circle at 92% 110%, rgba(178, 140, 255, 0.42), transparent 48%),
+        radial-gradient(circle at 55% 50%, rgba(80, 60, 200, 0.20), transparent 65%),
+        linear-gradient(135deg, rgba(18, 40, 110, 0.80) 0%, rgba(44, 22, 104, 0.80) 100%);
+    box-shadow:
+        0 10px 40px rgba(60, 30, 160, 0.45),
+        0 0 30px color-mix(in srgb, var(--tema) 22%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* borda em gradiente animada (ciano → azul → roxo → rosa) */
+.welcome-section.trilha::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: linear-gradient(120deg, #00eaff, #6a7dff, #b28cff, #ff7ad9, #00eaff);
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: trilha-borda 8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes trilha-borda {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+
+/* --- corpo: arte + texto --- */
+.trilha-corpo {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2vw, 26px);
+}
+
+.trilha-arte {
+    flex: none;
+    width: var(--arte);
+    height: var(--arte);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--tema) 60%, transparent);
+    box-shadow: 0 6px 24px rgba(4, 6, 24, 0.5), inset 0 0 24px color-mix(in srgb, var(--tema) 20%, transparent);
+    background: radial-gradient(circle at 50% 40%, rgba(60, 90, 180, 0.9), rgba(10, 16, 44, 0.95));
+}
+
+/* Lição 1: Lito e Byte no piso do laboratório (pixel art dos sprites do jogo) */
+.trilha-arte-lab {
+    background:
+        radial-gradient(ellipse 60% 40% at 50% 78%, rgba(48, 248, 248, 0.28), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(48, 248, 248, 0.07) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(48, 248, 248, 0.07) 0 1px, transparent 1px 22px),
+        linear-gradient(180deg, #0a1e30 0%, #06101c 100%);
+}
+
+.trilha-arte-cena {
+    position: relative;
+    width: 72px;
+    height: 54px;
+    zoom: var(--z);
+    margin-top: 6px;
+}
+
+.arte-lito,
+.arte-byte {
+    position: absolute;
+    bottom: 0;
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+}
+
+/* quadro 0 = de frente, parado */
+.arte-lito {
+    left: 2px;
+    width: 32px;
+    height: 48px;
+    background-image: url("/img/home/licoes/lito.png");
+    background-size: 512px 144px;
+}
+
+.arte-byte {
+    right: 2px;
+    bottom: 2px;
+    width: 32px;
+    height: 32px;
+    background-image: url("/img/home/licoes/byte.png");
+    background-size: 640px 96px;
+}
+
+/* Lição 2: plaquinhas V e F */
+.trilha-arte-vf { gap: calc(var(--arte) * 0.06); }
+
+.trilha-arte-vf b,
+.trilha-arte-vf i {
+    font: 700 calc(var(--arte) * 0.3) / 1 var(--fonte-titulo, sans-serif);
+    font-style: normal;
+    padding: calc(var(--arte) * 0.07) calc(var(--arte) * 0.08);
+    border-radius: 14px;
+    color: #04121c;
+    box-shadow: 0 6px 16px rgba(4, 6, 24, 0.45);
+}
+
+.trilha-arte-vf b { background: #0fa; transform: rotate(-6deg); }
+.trilha-arte-vf i { background: #ff5a7a; transform: rotate(6deg); }
+
+.trilha-info { flex: 1; min-width: 0; }
+
+.trilha-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tema) 18%, transparent);
+    border: 1px solid var(--tema);
+    color: var(--tema);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.trilha-titulo {
+    margin: 6px 0 4px;
+    font-size: clamp(26px, 3.3vw, 38px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #ffffff;
+}
+
+.trilha-resumo {
+    margin: 0;
+    font-size: clamp(16px, 1.95vw, 21px);
+    font-weight: 600;
+    line-height: 1.35;
+    color: #f0f5fb;
+}
+
+.trilha-descricao {
+    margin: 4px 0 0;
+    font-size: clamp(14px, 1.55vw, 17px);
+    line-height: 1.4;
+    color: #c3d0e4;
+}
+
+/* --- rodapé: bolinhas no centro, pontos/barra/botão à direita --- */
+.trilha-rodape {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 12px;
+}
+
+.trilha-pontinhos {
+    grid-column: 2;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.trilha-ponto {
+    --tema: #00eaff;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.trilha-ponto:hover { transform: scale(1.2); border-color: var(--tema); }
+.trilha-ponto.is-feita { border-color: #0fa; background: rgba(0, 255, 170, 0.35); }
+.trilha-ponto.is-atual { transform: scale(1.25); border-color: var(--tema); background: var(--tema); box-shadow: 0 0 10px var(--tema); }
+.trilha-ponto.is-bloqueada { opacity: 0.45; }
+.trilha-ponto.is-breve { opacity: 0.55; border-style: dashed; }
+.trilha-ponto.is-breve.is-atual { opacity: 1; border-style: solid; }
+
+/* "Em breve": ponto de interrogação grande no lugar da arte */
+.trilha-arte-breve span {
+    font: 700 calc(var(--arte) * 0.55) / 1 var(--fonte-titulo, sans-serif);
+    color: var(--tema);
+    opacity: 0.85;
+    animation: trilha-flutuar 2.6s ease-in-out infinite;
+}
+
+@keyframes trilha-flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.trilha-acao {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: clamp(200px, 22vw, 270px);
+}
+
+.trilha-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #dbe4ee;
+}
+
+.trilha-pontos { color: #ffd54a; font-weight: 800; white-space: nowrap; }
+.trilha-pct { white-space: nowrap; }
+
+.trilha-barra {
+    flex: 1;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.trilha-barra > div {
+    height: 100%;
+    background: linear-gradient(90deg, #0fa, #00eaff, #b28cff);
+    transition: width 0.4s ease-in-out;
+}
+
+.trilha-concluida { color: #0fa; font-weight: 700; }
+
+.trilha-cta {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--tema), color-mix(in srgb, var(--tema) 45%, #7b5cff));
+    color: #04121c;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--tema) 45%, transparent);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.trilha-cta:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+
+.trilha-cta:disabled {
+    background: rgba(255, 255, 255, 0.12);
+    color: #9fb3c8;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.trilha-vazia { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.trilha-vazia h2 { margin: 0; font-size: clamp(18px, 2.4vw, 26px); }
+.trilha-vazia p { margin: 0; color: #dbe4ee; }
+
+/* Tema escuro (body.theme-contrast): o card troca o vidro azul/roxo por um vidro quase preto, como o fundo */
+body.theme-contrast .welcome-section.trilha {
+    background:
+        radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--tema) 12%, transparent), transparent 42%),
+        radial-gradient(circle at 92% 110%, rgba(139, 92, 246, 0.16), transparent 48%),
+        linear-gradient(135deg, rgba(10, 12, 32, 0.92) 0%, rgba(14, 12, 38, 0.92) 100%);
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.55),
+        0 0 24px color-mix(in srgb, var(--tema) 12%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+body.theme-contrast .welcome-section.trilha::after { opacity: 0.55; }
+body.theme-contrast .trilha-descricao { color: #aab6cc; }
+body.theme-contrast .trilha-barra { background: rgba(255, 255, 255, 0.08); }
+
+/* Telas mais baixas: card mais compacto para Jogos e Cursos caberem sem scroll */
+@media (max-height: 880px) {
+    .welcome-section.trilha { --arte: 128px; --z: 1.7; gap: 4px; padding: 10px 16px 8px; }
+    .trilha-titulo { margin: 4px 0 2px; font-size: 25px; }
+    .trilha-resumo { font-size: 16px; }
+    .trilha-descricao { margin-top: 2px; font-size: 14px; line-height: 1.3; }
+    .trilha-tag { font-size: 11.5px; padding: 2px 8px; }
+    .trilha-cta { padding: 8px 16px; font-size: 16px; }
+    .trilha-acao { gap: 5px; }
+}
+
+@media (max-height: 700px) {
+    .welcome-section.trilha { --arte: 104px; --z: 1.35; padding: 8px 14px 6px; }
+    .trilha-titulo { font-size: 22px; }
+    .trilha-resumo { font-size: 15px; }
+    .trilha-descricao { font-size: 13.5px; line-height: 1.25; }
+    .trilha-cta { padding: 6px 14px; font-size: 15px; }
+}
+
+/* Altura de até 640px (ex.: notebook 1280x720 com barra do navegador): ícones de jogos e cursos menores */
+@media (max-height: 640px) {
+    .card-button { padding: 6px 8px; }
+    .card-button img,
+    .course-zoom img { max-height: 54px; }
+}
+
+/* Sidebar em telas baixas: "Sair" continua afastado, mas sem sair da tela */
+/* ===== Sidebar: só ícones; abre por cima da home ao passar o mouse ===== */
+:root {
+    --side-w: 76px;          /* largura recolhida (reservada no layout pelo padding do body) */
+    --side-w-aberta: 248px;  /* largura aberta: fica POR CIMA da home, não empurra nada */
+}
+
+body {
+    padding-left: calc(var(--side-w) + 8px);
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--side-w);
+    height: 100svh;
+    padding: clamp(12px, 2.5vh, 28px) 0 clamp(8px, 1.5vh, 16px);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: clamp(4px, 1.2vh, 12px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: transparent;
+    border-right: 1px solid transparent;
+    transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.28s ease, box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar:hover,
+.sidebar:focus-within {
+    width: var(--side-w-aberta);
+    background: linear-gradient(180deg, rgba(12, 18, 52, 0.94), rgba(40, 20, 90, 0.94));
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-right-color: rgba(120, 160, 255, 0.25);
+    box-shadow: 12px 0 40px rgba(4, 6, 24, 0.55);
+}
+
+.side-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 10px;
+    /* ícone de 32px centralizado na faixa recolhida: 10 (margem) + 12 (padding) + 16 (metade) = 38 = 76/2 */
+    padding: 9px 12px;
+    border: none;
+    border-radius: 14px;
+    background: none;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: left;
+    transition: background 0.2s ease;
+}
+
+.side-item:hover,
+.side-item:focus-visible {
+    background: rgba(255, 255, 255, 0.10);
+    outline: none;
+}
+
+.side-item.is-ativo { background: rgba(0, 234, 255, 0.10); }
+
+.side-item img {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 0 5px rgba(0, 234, 255, 0.45)) drop-shadow(0 0 9px rgba(162, 0, 255, 0.35));
+    transition: transform 0.2s ease;
+}
+
+.side-item:hover img { transform: scale(1.08); }
+
+.side-rotulo {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.sidebar:hover .side-rotulo,
+.sidebar:focus-within .side-rotulo {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.06s;
+}
+
+/* "Sair" fixo no rodapé da sidebar */
+.side-sair { margin-top: auto; }
+
+@media (max-height: 720px) {
+    .side-item { padding-top: 7px; padding-bottom: 7px; }
 }

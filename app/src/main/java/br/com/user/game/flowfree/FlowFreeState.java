@@ -1,6 +1,5 @@
 package br.com.user.game.flowfree;
 
-import java.util.List;
 
 /**
  * Estado completo de uma partida de Flow Free.

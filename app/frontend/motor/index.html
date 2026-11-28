@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lição 1 - O Computador Não Adivinha Nada</title>
+    <link rel="icon" type="image/png" href="/img/home/logoQuebraCodigo.png">
+    <style>
+        /* Faixas fora do canvas (Scale.FIT) com as cores do laboratório: azul-escuro das bordas do mapa
+           e um brilho ciano suave no meio, para não parecerem bordas pretas. */
+        html, body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 70% 60% at 50% 50%, rgba(28, 110, 140, 0.22), transparent 70%),
+                linear-gradient(180deg, #06101a 0%, #030509 100%);
+        }
+        #jogo { width: 100vw; height: 100vh; }
+        /* Interface da lição (React) por cima do canvas; ela mesma se alinha ao retângulo do jogo. */
+        #ui { position: fixed; inset: 0; pointer-events: none; }
+
+        /* Tela de carregamento: já aparece no HTML, antes do bundle do jogo (~1,5 MB) baixar. */
+        #carregando {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            background:
+                radial-gradient(ellipse at center, rgba(48, 248, 248, 0.10), transparent 60%),
+                linear-gradient(180deg, #071422 0%, #030509 100%);
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #cfe6f2;
+            transition: opacity 0.6s ease;
+        }
+        #carregando.saindo { opacity: 0; pointer-events: none; }
+        #carregando img {
+            width: min(220px, 45vw);
+            filter: drop-shadow(0 0 18px rgba(48, 248, 248, 0.45));
+            animation: carregando-flutuar 2.4s ease-in-out infinite;
+        }
+        #carregando .barra {
+            width: min(260px, 60vw);
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.10);
+            overflow: hidden;
+        }
+        #carregando .barra i {
+            display: block;
+            width: 40%;
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #30f8f8, #b28cff);
+            box-shadow: 0 0 10px #30f8f8;
+            animation: carregando-barra 1.2s ease-in-out infinite;
+        }
+        #carregando p { margin: 0; font-size: 14px; letter-spacing: 0.08em; opacity: 0.8; }
+        @keyframes carregando-flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes carregando-barra { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    </style>
+</head>
+<body>
+    <!-- Lição 1 da trilha da home. Dev: /motor/ · build: static/motor/index.html (entrada "motor" do vite.config.js). -->
+    <div id="carregando" role="status" aria-live="polite">
+        <img src="/img/login/LogoQuebraCodigo.png" alt="Quebra Código">
+        <div class="barra"><i></i></div>
+        <p>Carregando lição...</p>
+    </div>
+    <div id="jogo"></div>
+    <div id="ui"></div>
+    <script type="module" src="/src/motor/main.js"></script>
+</body>
+</html>

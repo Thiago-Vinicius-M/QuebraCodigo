@@ -1,0 +1,109 @@
+{
+  "fase": 2,
+  "titulo": "Comparando números",
+  "conceito": [
+    "Comparar dois números também gera uma afirmação: o resultado é sempre verdadeiro ou falso.",
+    "Os sinais são: > (maior que), < (menor que), >= (maior ou igual), <= (menor ou igual), == (igual) e != (diferente).",
+    "Na programação, == compara dois valores. Um = sozinho serve para guardar um valor, não para comparar."
+  ],
+  "exemplo": {
+    "afirmacao": "5 > 3",
+    "resposta": true,
+    "porque": "5 é maior que 3, então a comparação é verdadeira."
+  },
+  "afirmacoes": [
+    {
+      "q": "8 > 2",
+      "a": true,
+      "e": "8 é maior que 2: verdadeiro."
+    },
+    {
+      "q": "3 > 7",
+      "a": false,
+      "e": "3 é menor que 7, não maior: falso."
+    },
+    {
+      "q": "2 == 2",
+      "a": true,
+      "e": "Os dois lados são iguais: verdadeiro."
+    },
+    {
+      "q": "4 == 5",
+      "a": false,
+      "e": "4 e 5 são números diferentes: falso."
+    },
+    {
+      "q": "6 != 9",
+      "a": true,
+      "e": "!= quer dizer \"diferente\". 6 é diferente de 9: verdadeiro."
+    },
+    {
+      "q": "10 != 10",
+      "a": false,
+      "e": "10 é igual a 10, então dizer que são diferentes é falso."
+    },
+    {
+      "q": "1 < 0",
+      "a": false,
+      "e": "1 é maior que 0, não menor: falso."
+    },
+    {
+      "q": "5 >= 5",
+      "a": true,
+      "e": ">= aceita \"maior ou igual\". 5 é igual a 5: verdadeiro."
+    },
+    {
+      "q": "7 <= 3",
+      "a": false,
+      "e": "7 não é menor nem igual a 3: falso."
+    },
+    {
+      "q": "2 + 2 == 4",
+      "a": true,
+      "e": "2 + 2 dá 4, e 4 == 4: verdadeiro."
+    },
+    {
+      "q": "3 * 3 > 10",
+      "a": false,
+      "e": "3 * 3 dá 9, e 9 não é maior que 10: falso."
+    },
+    {
+      "q": "0 < 100",
+      "a": true,
+      "e": "0 é menor que 100: verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual sinal deixa verdadeiro:  5 __ 3",
+      "opcoes": [
+        ">",
+        "<",
+        "=="
+      ],
+      "a": ">",
+      "e": "5 é maior que 3, então só > deixa a comparação verdadeira."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual sinal deixa verdadeiro:  4 __ 4",
+      "opcoes": [
+        ">=",
+        "!=",
+        "<"
+      ],
+      "a": ">=",
+      "e": "4 >= 4 vale porque 4 é igual a 4; != e < dariam falso."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual comparação é verdadeira?",
+      "opcoes": [
+        "2 > 7",
+        "9 != 9",
+        "1 < 6"
+      ],
+      "a": "1 < 6",
+      "e": "1 é menor que 6. 2 não é maior que 7, e 9 não é diferente de 9."
+    }
+  ]
+}

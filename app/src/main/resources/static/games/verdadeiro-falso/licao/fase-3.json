@@ -1,0 +1,109 @@
+{
+  "fase": 3,
+  "titulo": "NÃO: o inversor",
+  "conceito": [
+    "O NÃO inverte uma afirmação: o que era verdadeiro vira falso, e o que era falso vira verdadeiro.",
+    "Para resolver, descubra primeiro o valor do que está dentro dos parênteses e depois inverta.",
+    "Em muitas linguagens de programação o NÃO é escrito com um ponto de exclamação: !"
+  ],
+  "exemplo": {
+    "afirmacao": "NÃO (5 > 3)",
+    "resposta": false,
+    "porque": "5 > 3 é verdadeiro. O NÃO inverte: o resultado é falso."
+  },
+  "afirmacoes": [
+    {
+      "q": "NÃO (2 > 8)",
+      "a": true,
+      "e": "2 > 8 é falso. Invertendo, fica verdadeiro."
+    },
+    {
+      "q": "NÃO (4 == 4)",
+      "a": false,
+      "e": "4 == 4 é verdadeiro. Invertendo, fica falso."
+    },
+    {
+      "q": "NÃO (o gelo é quente)",
+      "a": true,
+      "e": "\"O gelo é quente\" é falso. NÃO falso = verdadeiro."
+    },
+    {
+      "q": "NÃO (peixes vivem na água)",
+      "a": false,
+      "e": "\"Peixes vivem na água\" é verdadeiro. NÃO verdadeiro = falso."
+    },
+    {
+      "q": "NÃO (7 != 7)",
+      "a": true,
+      "e": "7 != 7 é falso (eles são iguais). Invertendo, fica verdadeiro."
+    },
+    {
+      "q": "NÃO (10 > 1)",
+      "a": false,
+      "e": "10 > 1 é verdadeiro. Invertendo, fica falso."
+    },
+    {
+      "q": "NÃO (3 < 1)",
+      "a": true,
+      "e": "3 < 1 é falso. Invertendo, fica verdadeiro."
+    },
+    {
+      "q": "NÃO (um ano tem 12 meses)",
+      "a": false,
+      "e": "\"Um ano tem 12 meses\" é verdadeiro. Invertendo, fica falso."
+    },
+    {
+      "q": "NÃO (uma semana tem 10 dias)",
+      "a": true,
+      "e": "\"Uma semana tem 10 dias\" é falso. Invertendo, fica verdadeiro."
+    },
+    {
+      "q": "!(6 >= 6)",
+      "a": false,
+      "e": "! é o NÃO. 6 >= 6 é verdadeiro; invertendo, fica falso."
+    },
+    {
+      "q": "!(1 == 2)",
+      "a": true,
+      "e": "! é o NÃO. 1 == 2 é falso; invertendo, fica verdadeiro."
+    },
+    {
+      "q": "NÃO (NÃO (2 == 2))",
+      "a": true,
+      "e": "2 == 2 é verdadeiro. O primeiro NÃO deixa falso, o segundo volta para verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual expressão é verdadeira?",
+      "opcoes": [
+        "NÃO (2 == 2)",
+        "NÃO (5 < 1)",
+        "NÃO (4 > 0)"
+      ],
+      "a": "NÃO (5 < 1)",
+      "e": "5 < 1 é falso; o NÃO inverte para verdadeiro. As outras invertem algo verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Complete para ficar verdadeiro:  NÃO (7 __ 7)",
+      "opcoes": [
+        "==",
+        "!=",
+        ">="
+      ],
+      "a": "!=",
+      "e": "7 != 7 é falso, e NÃO falso = verdadeiro. Com == ou >= o de dentro seria verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual expressão é falsa?",
+      "opcoes": [
+        "NÃO (1 > 9)",
+        "NÃO (0 == 0)",
+        "!(3 < 2)"
+      ],
+      "a": "NÃO (0 == 0)",
+      "e": "0 == 0 é verdadeiro, então NÃO (0 == 0) é falso. As outras invertem algo falso."
+    }
+  ]
+}

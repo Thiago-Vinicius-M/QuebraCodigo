@@ -13,6 +13,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 @Component
@@ -39,6 +40,10 @@ public class UsernameFilter extends OncePerRequestFilter {
 
     private boolean isPublic(String uri) {
         if (uri == null) return true;
+        // getRequestURI() não é normalizado: "/css/../api/x" começaria com um prefixo público.
+        // Caminho com travessia nunca é público (o recurso legítimo não precisa dela).
+        String lower = uri.toLowerCase(Locale.ROOT);
+        if (lower.contains("..") || lower.contains("%2e")) return false;
         if (PUBLIC_PATHS.contains(uri)) return true;
         if (uri.startsWith("/auth/")) return true;
 
@@ -54,8 +59,6 @@ public class UsernameFilter extends OncePerRequestFilter {
 
         // Assets do build React (html, js, css, ícones)
         if (uri.startsWith("/assets/")) return true; // saída do Vite (app/frontend → static/assets)
-        if (uri.startsWith("/react/assets/")) return true;
-        if (uri.equals("/react/index.html")) return true;
 
         return false;
     }
@@ -85,7 +88,12 @@ public class UsernameFilter extends OncePerRequestFilter {
 
             // APIs protegidas recebem 401; páginas redirecionam para login
             if (uri.startsWith("/api/")) {
+                // Mesmo formato do 401 do SessionAuth / GlobalExceptionHandler ({"error": ...}): é o que o cliente
+                // recebe quando a sessão expira, então precisa ser distinguível de falha de rede.
                 res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                res.setContentType("application/json");
+                res.setCharacterEncoding("UTF-8");
+                res.getWriter().write("{\"error\":\"não autenticado\"}");
                 return;
             }
             res.sendRedirect("/login.html");

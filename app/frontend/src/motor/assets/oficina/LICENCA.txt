@@ -1,0 +1,13 @@
+Pacote de assets: oficina (Quebra-Código)
+
+Todos os arquivos deste pacote foram produzidos para o Quebra-Código pelo gerador em fonte/gerar-oficina.mjs.
+Não há assets de terceiros incluídos.
+
+Referência técnica estudada (não incluída, nenhum arquivo copiado):
+  RTS Pack: Sci-Fi, de Kenney Vleugels (www.kenney.nl)
+  Licença Creative Commons Zero (CC0): http://creativecommons.org/publicdomain/zero/1.0/
+  Fonte: https://kenney.nl/assets/sci-fi-rts (kenney_sci-fi-rts.zip)
+  Foram aproveitadas apenas convenções de organização (pastas por categoria, tilesheet em grade com arquivo de
+  informações, spritesheet com XML Starling, prefixo de pacote nos nomes). Crédito não obrigatório.
+
+Referências visuais em ../ref/: usadas para extrair paleta, perspectiva e composição. Nenhum pixel delas foi copiado.

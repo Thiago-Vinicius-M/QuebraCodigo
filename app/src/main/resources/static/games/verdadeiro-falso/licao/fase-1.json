@@ -1,0 +1,98 @@
+{
+  "fase": 1,
+  "titulo": "Verdadeiro ou falso?",
+  "conceito": [
+    "Uma afirmação é uma frase que só pode ser verdadeira ou falsa, nunca as duas coisas ao mesmo tempo.",
+    "Perguntas e ordens (\"Que horas são?\", \"Feche a porta!\") não são afirmações: não dá para dizer se são verdadeiras.",
+    "O computador decide tudo assim: cada pergunta que ele faz tem só duas respostas."
+  ],
+  "exemplo": {
+    "afirmacao": "O céu é verde.",
+    "resposta": false,
+    "porque": "Num dia comum o céu é azul, então a afirmação é falsa."
+  },
+  "afirmacoes": [
+    {
+      "q": "O sol nasce de manhã.",
+      "a": true,
+      "e": "Todo dia o sol aparece pela manhã: verdadeiro."
+    },
+    {
+      "q": "Peixes vivem na água.",
+      "a": true,
+      "e": "Peixes respiram pelas guelras dentro da água: verdadeiro."
+    },
+    {
+      "q": "Uma semana tem 10 dias.",
+      "a": false,
+      "e": "Uma semana tem 7 dias, então é falso."
+    },
+    {
+      "q": "O gelo é quente.",
+      "a": false,
+      "e": "Gelo é água congelada, bem frio: falso."
+    },
+    {
+      "q": "Gatos têm quatro patas.",
+      "a": true,
+      "e": "Gatos andam com quatro patas: verdadeiro."
+    },
+    {
+      "q": "A letra A é uma vogal.",
+      "a": true,
+      "e": "As vogais são A, E, I, O e U: verdadeiro."
+    },
+    {
+      "q": "Um triângulo tem quatro lados.",
+      "a": false,
+      "e": "Triângulo tem três lados; quem tem quatro é o quadrado: falso."
+    },
+    {
+      "q": "Um ano tem 12 meses.",
+      "a": true,
+      "e": "De janeiro a dezembro são 12 meses: verdadeiro."
+    },
+    {
+      "q": "Bananas são azuis quando estão maduras.",
+      "a": false,
+      "e": "Banana madura é amarela: falso."
+    },
+    {
+      "q": "A água do mar é salgada.",
+      "a": true,
+      "e": "O mar tem sal dissolvido: verdadeiro."
+    },
+    {
+      "q": "O Brasil fica na Europa.",
+      "a": false,
+      "e": "O Brasil fica na América do Sul: falso."
+    },
+    {
+      "q": "Um dia tem 24 horas.",
+      "a": true,
+      "e": "A Terra leva cerca de 24 horas para dar uma volta em si mesma: verdadeiro."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual destas frases é uma afirmação (pode ser verdadeira ou falsa)?",
+      "opcoes": [
+        "Que horas são?",
+        "Feche a porta!",
+        "Hoje é segunda-feira."
+      ],
+      "a": "Hoje é segunda-feira.",
+      "e": "Pergunta e ordem não têm valor verdadeiro/falso; \"Hoje é segunda-feira\" tem."
+    },
+    {
+      "tipo": "escolha",
+      "q": "Qual afirmação é verdadeira?",
+      "opcoes": [
+        "O fogo é gelado.",
+        "Cachorros latem.",
+        "A Lua é um quadrado."
+      ],
+      "a": "Cachorros latem.",
+      "e": "Fogo é quente e a Lua é redonda; cachorros latem de verdade."
+    }
+  ]
+}

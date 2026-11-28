@@ -112,6 +112,13 @@ function FlowFree() {
   const [hintsRemaining, setHintsRemaining] = useState(2);
   const [hintsCarryOver, setHintsCarryOver] = useState(0);
   const [showMsg, setShowMsg] = useState(false);
+
+  // Nível resolvido: pontos crescem com o nível (40, 50, 60... até 150)
+  useEffect(() => {
+    if (showMsg && window.Achievements) {
+      Achievements.reward(Math.min(150, 40 + 10 * levelIndex), 3, `Flow Free nível ${levelIndex + 1}!`);
+    }
+  }, [showMsg]);
   const gridRef = useRef(null);
 
   // Mutable refs for pointer event handlers (avoid stale closures)

@@ -1,3 +1,33 @@
+// Sidebar só com ícones. Ao passar o mouse (ou focar pelo teclado), ela se abre da esquerda para a direita
+// POR CIMA da home, mostrando os nomes; ao sair da região, recolhe. A largura reservada para a sidebar no
+// layout não muda, então a home nunca é empurrada.
+function Item({ icone, alt, rotulo, onClick, href, externo, className = "" }) {
+  const conteudo = (
+    <>
+      <img src={icone} alt={alt} />
+      <span className="side-rotulo">{rotulo}</span>
+    </>
+  );
+  if (href) {
+    return (
+      <a
+        href={href}
+        className={`side-item ${className}`}
+        onClick={onClick}
+        title={rotulo}
+        {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
+        {conteudo}
+      </a>
+    );
+  }
+  return (
+    <button type="button" className={`side-item ${className}`} onClick={onClick} title={rotulo}>
+      {conteudo}
+    </button>
+  );
+}
+
 export default function Sidebar({
   exiting,
   onProfileClick,
@@ -8,60 +38,13 @@ export default function Sidebar({
   themeIconSrc,
 }) {
   return (
-    <aside className={`sidebar slide-left${exiting ? " slide-right-out" : ""}`}>
-      <button type="button" className="profile-button" onClick={onProfileClick}>
-        <div className="icon-wrapper">
-          <div className="nav-bg-editarPerfil"></div>
-          <img src="/img/home/editarPerfilLogo.svg" alt="Editar Perfil" />
-        </div>
-        <span className="neon-text-light">
-          Editar
-          <br />
-          Perfil
-        </span>
-      </button>
-
-      <button type="button" className="nav-button">
-        <div className="icon-wrapper">
-          <div className="nav-bg"></div>
-          <img src="/img/home/homeLogo.svg" alt="HomeLogo" />
-        </div>
-        <span className="neon-text-light">Home</span>
-      </button>
-
-      <button type="button" className="nav-button-settings" onClick={onSettingsClick}>
-        <div className="icon-wrapper">
-          <div className="nav-bg"></div>
-          <img src="/img/home/settingsLogo.svg" alt="Configuração" />
-        </div>
-        <span className="neon-text-light">Configuração</span>
-      </button>
-
-      <a href="/games/ia.html" className="nav-link" target="_blank" rel="noopener noreferrer">
-        <button type="button" className="nav-button-ia">
-          <div className="icon-wrapper">
-            <div className="nav-bg"></div>
-            <img src="/img/home/logoIA.svg" alt="IA" />
-          </div>
-          <span className="neon-text-light">Assistente interativo</span>
-        </button>
-      </a>
-
-      <a href="/login.html" className="nav-button" onClick={onSair}>
-        <div className="icon-wrapper">
-          <div className="nav-bg"></div>
-          <img src="/img/home/sairLogo.svg" alt="Sair" />
-        </div>
-        <span className="neon-text-light">Sair</span>
-      </a>
-
-      <button type="button" className="nav-button" onClick={onThemeToggle}>
-        <div className="icon-wrapper">
-          <div className="nav-bg"></div>
-          <img src={themeIconSrc} alt="Alternar tema" />
-        </div>
-        <span className="neon-text-light">{themeLabel}</span>
-      </button>
+    <aside className={`sidebar slide-left${exiting ? " slide-right-out" : ""}`} aria-label="Menu">
+      <Item icone="/img/home/editarPerfilLogo.svg" alt="" rotulo="Editar perfil" onClick={onProfileClick} />
+      <Item icone="/img/home/homeLogo.svg" alt="" rotulo="Home" className="is-ativo" />
+      <Item icone="/img/home/settingsLogo.svg" alt="" rotulo="Configuração" onClick={onSettingsClick} />
+      <Item icone="/img/home/logoIA.svg" alt="" rotulo="Assistente interativo" href="/games/ia.html" externo />
+      <Item icone={themeIconSrc} alt="" rotulo={themeLabel} onClick={onThemeToggle} />
+      <Item icone="/img/home/sairLogo.svg" alt="" rotulo="Sair" href="/login.html" onClick={onSair} className="side-sair" />
     </aside>
   );
 }

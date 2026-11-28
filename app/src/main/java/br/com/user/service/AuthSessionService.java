@@ -2,6 +2,7 @@ package br.com.user.service;
 
 import br.com.user.model.Usuario;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
@@ -13,7 +14,14 @@ public class AuthSessionService {
 
     private static final int COOKIE_MAX_AGE_SECONDS = (int) Duration.ofDays(30).getSeconds();
 
-    public void establishSession(Usuario u, HttpSession session, HttpServletResponse resp) {
+    /**
+     * Autentica a sessão do usuário. O id da sessão é trocado antes de gravar a identidade
+     * para que um id conhecido antes do login (session fixation) não passe a valer como autenticado.
+     */
+    public void establishSession(Usuario u, HttpServletRequest req, HttpServletResponse resp) {
+        req.getSession(true);
+        req.changeSessionId();
+        HttpSession session = req.getSession();
         session.setAttribute("username", u.getNome());
         session.setAttribute("userId", u.getId());
         addUsernameCookie(u.getNome(), resp);

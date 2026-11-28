@@ -1,0 +1,25 @@
+Spritesheet do Byte (Quebra-Código)
+
+Quadro       : 32 x 32 px
+Margem       : 0 px
+Espaçamento  : 0 px
+Grade        : 20 colunas x 3 linhas
+Carregar com : this.load.spritesheet(chave, url, { frameWidth: 32, frameHeight: 32 })
+Esquerda     : quadros de "lado" com flipX
+
+Quadros (índice = linha * 20 + coluna):
+  0-3   baixo  parado
+  4-7   baixo  rodando
+  8-11  baixo  interagindo
+ 12-15  baixo  confuso
+ 16-19  baixo  danificado
+ 20-23  cima   parado
+ 24-27  cima   rodando
+ 28-31  cima   interagindo
+ 32-35  cima   confuso
+ 36-39  cima   danificado
+ 40-43  lado   parado
+ 44-47  lado   rodando
+ 48-51  lado   interagindo
+ 52-55  lado   confuso
+ 56-59  lado   danificado
