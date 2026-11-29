@@ -31,6 +31,11 @@ export const UI = {
   terminalRecolher: "ui:terminal:recolher",
   terminalSaida: "ui:terminal:saida",
   terminalFechar: "ui:terminal:fechar",
+  // { titulo, texto, opcoes: [{ rotulo, secundaria? }] } → escolhaOk com o índice escolhido
+  escolha: "ui:escolha",
+  escolhaOk: "ui:escolha:ok",
+  // texto de um aviso no topo da tela (null esconde)
+  aviso: "ui:aviso",
   fim: "ui:fim",
   reiniciar: "ui:reiniciar",
 };

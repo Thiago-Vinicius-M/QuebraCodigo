@@ -33,7 +33,7 @@
     function answer(val){
         if(!current) return;
         const ok=(val===current.a);
-        expEl.textContent = (ok?'✔ Correto! ':'✖ Ops... ')+current.e;
+        expEl.textContent = (ok?'Correto! ':'Ops... ')+current.e;
         if(ok){ hits++; hitsEl.textContent=hits; }
         next();
     }

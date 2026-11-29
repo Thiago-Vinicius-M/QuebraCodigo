@@ -308,9 +308,9 @@ function FlowFree() {
         <div className="controls">
           <span>Nível {levelIndex + 1}</span>
           <button className="btn" onClick={useHint} disabled={hintsRemaining <= 0}>Dica ({hintsRemaining})</button>
-          <button className="btn" onClick={() => initLevel(levelIndex, hintsCarryOver)}>⟳ Reiniciar</button>
-          <button className="btn" onClick={prevLevel} disabled={levelIndex <= 0}>← Anterior</button>
-          <button className="btn" onClick={nextLevel} disabled={levelIndex >= LEVELS.length - 1}>Próximo →</button>
+          <button className="btn" onClick={() => initLevel(levelIndex, hintsCarryOver)}><QCIcone.Icone nome="rotate-cw" /> Reiniciar</button>
+          <button className="btn" onClick={prevLevel} disabled={levelIndex <= 0}><QCIcone.Icone nome="chevron-left" /> Anterior</button>
+          <button className="btn" onClick={nextLevel} disabled={levelIndex >= LEVELS.length - 1}>Próximo <QCIcone.Icone nome="chevron-right" /></button>
         </div>
       </header>
 

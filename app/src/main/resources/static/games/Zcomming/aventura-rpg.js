@@ -171,7 +171,7 @@ window.addEventListener("DOMContentLoaded", () => {
     function resetGame(){ stopRun(); player={x:start.x, y:start.y}; pc=0; setStatus(""); fitCanvas(); drawGrid(); }
     function compile(){ program = parseProgram(txt.value || ""); pc=0; }
     function runTick(){
-        if (pc >= program.length){ setStatus("✅ Programa concluído.", "ok"); stopRun(); return; }
+        if (pc >= program.length){ setStatus("Programa concluído.", "ok"); stopRun(); return; }
         stepMove(program[pc++]);
     }
     function stepMove(cmd){
@@ -179,7 +179,7 @@ window.addEventListener("DOMContentLoaded", () => {
         if (cmd==="UP") ny--; if (cmd==="DOWN") ny++; if (cmd==="LEFT") nx--; if (cmd==="RIGHT") nx++;
         if (!isWall(nx,ny)){
             player.x=nx; player.y=ny;
-            if (isGoal(nx,ny)){ setStatus("🎉 Objetivo alcançado!", "ok"); stopRun(); }
+            if (isGoal(nx,ny)){ setStatus("Objetivo alcançado!", "ok"); stopRun(); }
             drawGrid(); return true;
         } else { drawGrid(); return false; }
     }

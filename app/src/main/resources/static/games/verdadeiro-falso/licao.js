@@ -53,6 +53,9 @@
     let respondido = false;
     let revendoNoQuiz = false;
     let combo = 0, maiorCombo = 0, inicioRodada = 0;
+    // Rejogar: quem já zerou a lição pode abrir qualquer fase pela trilha; antes disso, as fases já alcançadas.
+    let jaConcluida = false;
+    let faseMaxima = 0;
 
     const pctDaFase = (concluidas) => (concluidas <= 0 ? 0 : Math.ceil((concluidas * 100) / TOTAL_FASES));
     const faseDoPct = (pct) => Math.min(TOTAL_FASES - 1, Math.floor((pct * TOTAL_FASES) / 100));
@@ -121,7 +124,7 @@
         reprovou: () => tocar([392, 330, 262], "triangle", 0.2),
     };
     function renderSom() {
-        el.som.textContent = somLigado ? "🔊" : "🔇";
+        el.som.replaceChildren(QCIcone.el(somLigado ? "volume-2" : "volume-x"));
         el.som.setAttribute("aria-label", somLigado ? "Desligar o som" : "Ligar o som");
     }
     el.som.onclick = () => {
@@ -210,7 +213,7 @@
     }, 3200);
     function confete(qtd) {
         if (reduzir) return;
-        const cores = ["#12d18a", "#00eaff", "#c77dff", "#ffdd55", "#ff66cc"];
+        const cores = ["#00eaff", "#6a7dff", "#c77dff", "#ffdd55", "#b28cff"];
         for (let i = 0; i < qtd; i++) {
             const c = document.createElement("i");
             c.className = "lc-confete";
@@ -223,20 +226,82 @@
             setTimeout(() => c.remove(), 2400);
         }
     }
+    const LUZES = {
+        ok: ["#00eaff", "#6a7dff", "#9ff3ff", "#ffffff"],
+        erro: ["#c77dff", "#7c3aed", "#e3c2ff"],
+        combo: ["#00eaff", "#6a7dff", "#b28cff", "#c77dff", "#ffdd55", "#ffffff"],
+    };
+    /** Show de luzes: o painel brilha na cor da resposta e faíscas + onda saem do botão clicado. */
+    function showDeLuzes(tipo, origem) {
+        const painel = el.quiz.parentElement;
+        ["lc-luz-ok", "lc-luz-erro", "lc-luz-combo"].forEach((c) => painel.classList.remove(c));
+        animar(painel, "lc-luz-" + tipo);
+        if (reduzir || !origem) return;
+        const r = origem.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const cores = LUZES[tipo];
+        const onda = document.createElement("i");
+        onda.className = "lc-onda";
+        onda.style.left = x + "px";
+        onda.style.top = y + "px";
+        onda.style.setProperty("--cor", cores[0]);
+        onda.style.setProperty("--tam", tipo === "erro" ? 6 : 12);
+        document.body.appendChild(onda);
+        setTimeout(() => onda.remove(), 800);
+        const qtd = tipo === "combo" ? 34 : tipo === "ok" ? 20 : 10;
+        const alcance = tipo === "erro" ? 70 : 150;
+        for (let i = 0; i < qtd; i++) {
+            const f = document.createElement("i");
+            const ang = (i / qtd) * Math.PI * 2 + Math.random() * 0.4;
+            const dist = alcance * (0.45 + Math.random() * 0.75);
+            f.className = "lc-faisca";
+            f.style.left = x + "px";
+            f.style.top = y + "px";
+            f.style.setProperty("--cor", cores[i % cores.length]);
+            f.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+            f.style.setProperty("--dy", Math.sin(ang) * dist - (tipo === "erro" ? 0 : 30) + "px");
+            f.style.setProperty("--dur", 0.6 + Math.random() * 0.5 + "s");
+            const s = 4 + Math.random() * 6;
+            f.style.width = f.style.height = s + "px";
+            document.body.appendChild(f);
+            setTimeout(() => f.remove(), 1200);
+        }
+    }
 
     // ---------- Trilha e cartão do conceito ----------
     /** feitas = quantas fases aparecem como concluídas (padrão: as anteriores à atual). */
+    const podeAbrir = (i) => jaConcluida || i <= faseMaxima;
     function renderTrilha(feitas = fase) {
+        faseMaxima = Math.max(faseMaxima, Math.min(feitas, TOTAL_FASES - 1));
         el.trilha.innerHTML = "";
+        el.trilha.classList.toggle("lc-trilha-livre", jaConcluida || faseMaxima > 0);
         for (let i = 0; i < TOTAL_FASES; i++) {
             const li = document.createElement("li");
             li.textContent = String(i + 1);
             if (i < feitas) li.className = "feita" + (i === feitas - 1 && feitas > fase ? " lc-nova" : "");
             else if (i === feitas) li.className = "atual";
             li.title = (fases[i] ? fases[i].titulo : "Fase " + (i + 1)) + (i < feitas ? " (concluída)" : "");
+            if (podeAbrir(i) && i !== fase) {
+                li.classList.add("lc-abrir");
+                li.tabIndex = 0;
+                li.setAttribute("role", "button");
+                li.title += " · toque para jogar esta fase";
+                const abrir = () => abrirFase(i);
+                li.onclick = abrir;
+                li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } };
+            }
             el.trilha.appendChild(li);
         }
         el.faseStat.textContent = Math.min(feitas + 1, TOTAL_FASES) + "/" + TOTAL_FASES;
+    }
+
+    /** Rejogar: abre o conceito da fase i (no meio de uma rodada, pergunta antes). */
+    function abrirFase(i) {
+        if (!fases[i] || !podeAbrir(i)) return;
+        if (!el.quiz.hidden && respostas.length > 0 && !confirm("Sair desta rodada e ir para a fase " + (i + 1) + "?")) return;
+        lembrarRodada(null);
+        fase = i;
+        mostrarCartao();
     }
 
     function mostrarCartao(revisaoNoQuiz) {
@@ -289,11 +354,12 @@
         el.barra.parentElement.classList.toggle("revisao", emRevisao);
     }
 
-    function botao(texto, valor, classe, tecla) {
+    function botao(texto, valor, classe, tecla, icone) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "vf-btn " + classe;
-        b.textContent = texto;
+        if (icone) b.replaceChildren(QCIcone.el(icone), " " + texto);
+        else b.textContent = texto;
         b.dataset.valor = String(valor);
         if (tecla) b.dataset.tecla = tecla;
         b.onclick = () => responder(valor, b);
@@ -314,7 +380,7 @@
         if (x.tipo === "byte") {
             const d = document.createElement("span");
             d.className = "lc-byte-disse " + (x.disse ? "v" : "f");
-            d.textContent = "🤖 Byte: " + vfTexto(x.disse);
+            d.replaceChildren(QCIcone.el("bot"), " Byte: " + vfTexto(x.disse));
             el.q.appendChild(d);
         }
         animar(el.q, "lc-pop");
@@ -324,8 +390,8 @@
             botao("Verdadeiro", true, "vf-true", "v");
             botao("Falso", false, "vf-false", "f");
         } else if (x.tipo === "byte") {
-            botao("👍 Acertou", true, "vf-true", "v");
-            botao("👎 Errou", false, "vf-false", "f");
+            botao("Acertou", true, "vf-true", "v", "thumbs-up");
+            botao("Errou", false, "vf-false", "f", "thumbs-down");
         } else {
             embaralhar(x.opcoes).forEach((o, i) => botao(o, o, "lc-opcao", String(i + 1)));
         }
@@ -375,17 +441,19 @@
             animar(el.q, "lc-acerto");
             reagirByte(combo >= 3 ? "combo" : "ok");
             if (combo >= 2) {
-                el.combo.textContent = "🔥 " + combo;
+                el.combo.replaceChildren(QCIcone.el("flame", null, true), " " + combo);
                 animar(el.combo, "lc-pop");
             }
             (combo >= 3 ? SONS.combo : SONS.acerto)();
-            confete(combo >= 3 ? 14 : 6);
+            showDeLuzes(combo >= 3 ? "combo" : "ok", botaoClicado);
+            confete(combo >= 3 ? 18 : 6);
             abrirFolha(true, sorte(ELOGIOS) + (combo >= 3 ? " " + combo + " seguidas!" : ""), item.e);
         } else {
             combo = 0;
             el.combo.textContent = "";
             animar(el.q, "lc-treme");
             reagirByte("erro");
+            showDeLuzes("erro", botaoClicado);
             SONS.erro();
             abrirFolha(false, sorte(CONSOLOS), textoCerto(item) + " " + item.e);
         }
@@ -394,7 +462,7 @@
 
     function abrirFolha(ok, tituloTxt, texto) {
         el.folha.className = "lc-folha vf-licao-only " + (ok ? "ok" : "erro");
-        el.folhaIcone.textContent = ok ? "✔" : "✖";
+        el.folhaIcone.replaceChildren(QCIcone.el(ok ? "check" : "x"));
         el.folhaTitulo.textContent = tituloTxt;
         el.folhaTexto.textContent = texto;
         el.folha.hidden = false;
@@ -428,7 +496,7 @@
         el.estrelas.innerHTML = "";
         for (let i = 0; i < 3; i++) {
             const s = document.createElement("span");
-            s.textContent = "★";
+            s.appendChild(QCIcone.el("star", null, true));
             if (i < n) {
                 s.className = "acesa";
                 s.style.animationDelay = 0.35 + i * 0.2 + "s";
@@ -469,6 +537,7 @@
         lembrarRodada(null);
         SONS.fase();
         confete(40);
+        setTimeout(() => showDeLuzes("combo", el.estrelas), 450);
         el.fimTitulo.textContent = "Fase " + concluida + " concluída!";
         el.fimTexto.textContent = proximoTxt;
         el.fimRever.hidden = true;
@@ -488,11 +557,13 @@
         renderTrilha();
         SONS.fase();
         confete(90);
-        el.fimTitulo.textContent = "Lição concluída! 🎉";
+        el.fimTitulo.textContent = "Lição concluída!";
         el.fimTexto.textContent = "Você passou pelas " + TOTAL_FASES + " fases. Registrando…";
         el.fimRever.hidden = true;
         el.fimAcao.textContent = "Voltar para a home";
         el.fimAcao.onclick = () => { location.href = "../../index.html"; };
+        jaConcluida = true; // a partir de agora, qualquer fase pode ser rejogada pela trilha
+        renderTrilha();
         mostrar("fim");
         const r = await missao.concluir();
         let msg = "Agora você sabe usar NÃO, E, OU e SE...ENTÃO, a base de todo \"if\".";
@@ -511,6 +582,7 @@
             if (!r.ok) return 0;
             const dados = await r.json();
             const m = (dados.missoes || []).find((x) => x.numero === 2);
+            jaConcluida = !!m && (m.status === "COMPLETED" || (m.conclusoes || 0) > 0);
             if (!m || m.status === "COMPLETED") return 0;
             return faseDoPct(m.percentual || 0);
         } catch {

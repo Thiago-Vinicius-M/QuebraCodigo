@@ -126,7 +126,7 @@ public class MemoryService {
 
                 if (state.getMatchedPairs() == state.getTotalPairs()) {
                     state.setGameOver(true);
-                    state.setMessage("Parabéns! Você encontrou todos os pares em " + state.getMoves() + " movimentos! 🎉");
+                    state.setMessage("Parabéns! Você encontrou todos os pares em " + state.getMoves() + " movimentos!");
                 } else {
                     state.setMessage("Par encontrado! Continue!");
                 }

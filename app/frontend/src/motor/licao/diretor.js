@@ -72,6 +72,8 @@ const ACOES = {
       retrato = { folha: "lito", quadro: p.expressao === "surpreso" ? 13 : 0 };
     } else if (p.fala === "tybe") {
       retrato = { folha: "tybe", quadro: 0 };
+    } else if (p.fala === "cientista") {
+      retrato = { folha: "cientista", quadro: 0 };
     }
     await ctx.ui.fala({ quem: p.fala, nome: p.nome ?? NOMES[p.fala] ?? p.fala.toUpperCase(), texto: p.texto, retrato });
   },

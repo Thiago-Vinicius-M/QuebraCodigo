@@ -358,3 +358,38 @@
 .licao-botao-secundario { background: transparent; color: var(--ciano); border: calc(var(--u) * 1) solid var(--ciano); box-shadow: none; }
 .licao-botao-secundario:hover { background: rgba(48, 248, 248, 0.12); }
 .licao-pausa-aviso { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 6.5); color: #9ab4d4; }
+
+/* ---------------------------------------------------------------- aviso (instrução do momento) e escolha */
+.licao-aviso {
+  position: absolute;
+  top: calc(var(--u) * 10);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--u) * 80);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 6) calc(var(--u) * 12);
+  border-radius: calc(var(--u) * 999);
+  background: rgba(6, 12, 30, 0.92);
+  border: calc(var(--u) * 1.5) solid #ffe27a;
+  color: #fff6d0;
+  font-weight: 800;
+  font-size: calc(var(--u) * 9);
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 226, 122, 0.55);
+  animation: licao-aviso 1.4s ease-in-out infinite;
+}
+.licao-aviso-icone { font-size: calc(var(--u) * 12); animation: licao-toque 1.4s ease-in-out infinite; }
+@keyframes licao-aviso { 50% { box-shadow: 0 0 calc(var(--u) * 24) rgba(255, 226, 122, 0.85); } }
+@keyframes licao-toque { 50% { transform: translateY(calc(var(--u) * 3)) scale(0.9); } }
+.licao-cartao-escolha { border-color: #ffe27a; box-shadow: 0 0 calc(var(--u) * 20) rgba(255, 226, 122, 0.45); }
+.licao-cartao-escolha .licao-cartao-rotulo { color: #ffe27a; }
+
+/* Celular: sem o retângulo azul do toque e sem contorno de foco ao tocar (o teclado continua com :focus-visible) */
+@media (max-width: 768px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    :focus:not(:focus-visible) { outline: none; }
+}

@@ -367,3 +367,8 @@ a:hover {
   color: var(--ink);
   line-height: 1;
 }
+/* Celular: sem o retângulo azul do toque e sem contorno de foco ao tocar (o teclado continua com :focus-visible) */
+@media (max-width: 768px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    :focus:not(:focus-visible) { outline: none; }
+}

@@ -306,3 +306,29 @@ a.forgot-btn {
   box-shadow: 0 0 0 1000px transparent inset;
   transition: background-color 600000s 0s, color 600000s 0s;
 }
+
+/* ============================
+  CELULAR (<= 768px): só tamanhos; o desktop não muda.
+  Campos e botões com área de toque >= 52px, fonte 16px+ (evita o zoom
+  automático do iOS ao tocar no campo) e logo menor para o formulário subir.
+============================ */
+@media (max-width: 768px) {
+  .container { width: min(92vw, 440px); padding: calc(12px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom)); }
+  .logo { width: clamp(84px, 15vh, 128px); height: clamp(84px, 15vh, 128px); }
+  .welcome-title { font-size: 26px; }
+  .welcome-quote { font-size: 14px; line-height: 1.45; }
+  .login-form { gap: 14px; }
+  .input-box { height: 54px; }
+  .input-box input { font-size: 16px; }
+  .actions-row { width: 100%; }
+  .forgot-btn { max-width: none; height: 46px; font-size: 15px; }
+  .login-actions { width: 100%; max-width: none; height: 54px; }
+  .create-btn, .login-btn { font-size: 17px; }
+  .login-btn { background: linear-gradient(135deg, rgba(0, 234, 255, 0.45), rgba(106, 125, 255, 0.45)); }
+}
+
+/* Celular: sem o retângulo azul do toque e sem contorno de foco ao tocar (o teclado continua com :focus-visible) */
+@media (max-width: 768px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    :focus:not(:focus-visible) { outline: none; }
+}

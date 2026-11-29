@@ -620,3 +620,207 @@ body.vf-modo-licao .lc-panel {
 @media (prefers-reduced-motion: reduce) {
   .lc-byte, .lc-byte .cara, .lc-byte-svg .lagrima { animation: none !important; }
 }
+
+/* =====================================================================
+   Lição 2 — redesenho (2026-11-28)
+   Cores: acerto/verdadeiro = azul do site (#00eaff → #6a7dff);
+          erro/falso = roxo do site (#c77dff → #7c3aed).
+   Byte com tamanho contido, caixa da pergunta proporcional ao texto,
+   show de luzes (brilho do painel, explosão de partículas, barra com reflexo)
+   e, no celular, a lição ocupa a tela inteira.
+   ===================================================================== */
+body.vf-modo-licao {
+  --lc-azul: #00eaff;
+  --lc-azul-grad: linear-gradient(135deg, #00eaff, #6a7dff);
+  --lc-azul-brilho: rgba(0, 234, 255, .55);
+  --lc-roxo: #c77dff;
+  --lc-roxo-grad: linear-gradient(135deg, #c77dff, #7c3aed);
+  --lc-roxo-brilho: rgba(162, 0, 255, .55);
+}
+
+/* ---------- Cores ---------- */
+body.vf-modo-licao .lc-opcoes .vf-true {
+  background: var(--lc-azul-grad); color: #071033; box-shadow: 0 0 18px rgba(0, 234, 255, .25);
+}
+body.vf-modo-licao .lc-opcoes .vf-false {
+  background: var(--lc-roxo-grad); color: #fff; box-shadow: 0 0 18px rgba(162, 0, 255, .25);
+}
+body.vf-modo-licao .lc-opcoes .vf-btn.lc-certa {
+  background: var(--lc-azul-grad); color: #071033; border-color: #9ff3ff;
+  box-shadow: 0 0 0 3px rgba(0, 234, 255, .35), 0 0 26px var(--lc-azul-brilho);
+}
+body.vf-modo-licao .lc-opcoes .vf-btn.lc-errada {
+  background: var(--lc-roxo-grad); color: #fff; border-color: #e3c2ff;
+  box-shadow: 0 0 0 3px rgba(199, 125, 255, .35), 0 0 26px var(--lc-roxo-brilho);
+}
+body.vf-modo-licao .lc-opcao:not(:disabled):hover { border-color: var(--lc-azul); background: rgba(0, 234, 255, .12); }
+body.vf-modo-licao .lc-trilha li.feita { color: #071033; background: var(--lc-azul-grad); }
+body.vf-modo-licao .lc-selo.v { background: var(--lc-azul-grad); color: #071033; }
+body.vf-modo-licao .lc-selo.f { background: var(--lc-roxo-grad); }
+body.vf-modo-licao .lc-bolinhas i.ok { background: var(--lc-azul); border-color: var(--lc-azul); }
+body.vf-modo-licao .lc-bolinhas i.erro { background: var(--lc-roxo); border-color: var(--lc-roxo); }
+body.vf-modo-licao .lc-byte-disse.v { color: #7ff3ff; }
+body.vf-modo-licao .lc-byte-disse.f { color: #dcb4ff; }
+body.vf-modo-licao .lc-byte-svg .vermelho { stroke: var(--lc-roxo); }
+
+body.vf-modo-licao .lc-barra span {
+  position: relative; overflow: hidden;
+  background: linear-gradient(90deg, #00eaff, #6a7dff, #b28cff);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15), 0 0 14px rgba(0, 234, 255, .5);
+}
+body.vf-modo-licao .lc-barra span::after { /* reflexo que corre pela barra */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+  transform: translateX(-100%); animation: lcReflexo 2.6s ease-in-out infinite;
+}
+
+body.vf-modo-licao .lc-folha.ok { background: rgba(6, 30, 66, .94); border-color: var(--lc-azul); color: #d6f9ff; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35), 0 0 30px rgba(0, 234, 255, .25); }
+body.vf-modo-licao .lc-folha.erro { background: rgba(40, 12, 78, .94); border-color: var(--lc-roxo); color: #efe0ff; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35), 0 0 30px rgba(162, 0, 255, .25); }
+body.vf-modo-licao .lc-folha.ok .lc-folha-icone,
+body.vf-modo-licao .lc-folha.ok .lc-continuar { background: var(--lc-azul-grad); color: #071033; }
+body.vf-modo-licao .lc-folha.erro .lc-folha-icone,
+body.vf-modo-licao .lc-folha.erro .lc-continuar { background: var(--lc-roxo-grad); color: #fff; }
+body.vf-modo-licao .lc-folha.ok .lc-folha-icone { box-shadow: 0 0 18px var(--lc-azul-brilho); }
+body.vf-modo-licao .lc-folha.erro .lc-folha-icone { box-shadow: 0 0 18px var(--lc-roxo-brilho); }
+
+/* ---------- Byte: tamanho contido, nunca por cima do resto ---------- */
+body.vf-modo-licao .lc-byte { width: 80px; height: 90px; }
+body.vf-modo-licao .lc-byte-mini { width: 60px; height: 67px; margin-right: 2px; }
+body.vf-modo-licao .lc-byte-grande { width: clamp(84px, 15vh, 132px); height: clamp(94px, 16.8vh, 148px); }
+body.vf-modo-licao .lc-fala { position: relative; z-index: 1; min-height: 70px; }
+body.vf-modo-licao .lc-balao { font-size: 16px; line-height: 1.3; }
+
+/* ---------- Pergunta: a caixa acompanha o texto e fica centralizada no espaço livre ---------- */
+body.vf-modo-licao .lc-quiz .vf-question {
+  flex: 0 1 auto; margin: auto 0; min-height: 0; max-height: 100%; overflow-y: auto;
+  padding: clamp(20px, 4vh, 36px) clamp(18px, 3vw, 32px);
+  font-size: clamp(20px, 2.4vw, 28px); line-height: 1.4;
+  background: linear-gradient(160deg, rgba(7, 10, 40, .55), rgba(28, 20, 70, .45));
+  border: 1px solid rgba(0, 234, 255, .18);
+  box-shadow: inset 0 0 30px rgba(0, 234, 255, .05);
+}
+body.vf-modo-licao .lc-quiz .vf-question.lc-acerto { animation: lcBrilhoAzul .7s ease both; }
+body.vf-modo-licao .lc-quiz .lc-opcoes { margin-top: 16px; margin-bottom: 0; }
+
+/* ---------- Show de luzes ---------- */
+body.vf-modo-licao .lc-panel { position: relative; }
+body.vf-modo-licao .lc-panel.lc-luz-ok { animation: lcLuzOk .9s ease-out both; }
+body.vf-modo-licao .lc-panel.lc-luz-erro { animation: lcLuzErro .9s ease-out both; }
+body.vf-modo-licao .lc-panel.lc-luz-combo { animation: lcLuzCombo 1.4s ease-out both; }
+.lc-faisca {
+  position: fixed; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  z-index: 10001; pointer-events: none; background: var(--cor);
+  box-shadow: 0 0 8px var(--cor), 0 0 16px var(--cor);
+  animation: lcExplode var(--dur, .9s) cubic-bezier(.15, .7, .3, 1) both;
+}
+.lc-onda {
+  position: fixed; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+  z-index: 10000; pointer-events: none; border: 3px solid var(--cor);
+  box-shadow: 0 0 18px var(--cor), inset 0 0 12px var(--cor);
+  animation: lcOnda .7s ease-out both;
+}
+
+@keyframes lcReflexo { 0%, 40% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes lcBrilhoAzul { 40% { box-shadow: 0 0 0 3px #00eaff, 0 0 34px rgba(0, 234, 255, .6); } }
+@keyframes lcLuzOk {
+  25% { box-shadow: 0 0 0 2px #00eaff, 0 0 50px rgba(0, 234, 255, .55), 0 18px 44px rgba(0, 0, 0, .38); border-color: #00eaff; }
+}
+@keyframes lcLuzErro {
+  25% { box-shadow: 0 0 0 2px #c77dff, 0 0 50px rgba(162, 0, 255, .55), 0 18px 44px rgba(0, 0, 0, .38); border-color: #c77dff; }
+}
+@keyframes lcLuzCombo {
+  20% { box-shadow: 0 0 0 2px #00eaff, 0 0 60px rgba(0, 234, 255, .6); border-color: #00eaff; }
+  45% { box-shadow: 0 0 0 2px #b28cff, 0 0 60px rgba(162, 0, 255, .6); border-color: #b28cff; }
+  70% { box-shadow: 0 0 0 2px #6a7dff, 0 0 50px rgba(106, 125, 255, .5); border-color: #6a7dff; }
+}
+@keyframes lcExplode {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; }
+}
+@keyframes lcOnda { from { transform: scale(.4); opacity: .95; } to { transform: scale(var(--tam, 9)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body.vf-modo-licao .lc-barra span::after { animation: none !important; display: none; }
+}
+
+/* ---------- Celular: lição em tela cheia, cabeçalho em uma linha ---------- */
+@media (max-width: 768px) {
+  body.vf-modo-licao .game-shell {
+    height: 100svh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  body.vf-modo-licao .game-header {
+    flex: 0 0 auto; flex-wrap: nowrap !important; justify-content: flex-start !important;
+    min-height: 52px !important; height: auto !important;
+    padding: env(safe-area-inset-top) 12px 0 !important; gap: 10px !important;
+  }
+  body.vf-modo-licao .game-header .game-title {
+    order: 0 !important; flex: 1 1 auto !important; text-align: left; font-size: 20px !important;
+  }
+  body.vf-modo-licao .game-header .controls { width: auto !important; flex-wrap: nowrap !important; margin-left: auto !important; }
+  body.vf-modo-licao .game-header .controls .game-stat { display: none !important; } /* a trilha já mostra a fase */
+  body.vf-modo-licao .game-header .btn-game { height: 36px !important; min-height: 36px !important; padding: 0 10px !important; }
+  body.vf-modo-licao .go-back img { height: 1.25rem; }
+
+  body.vf-modo-licao #lcBoard {
+    flex: 1 1 auto; height: auto !important; min-height: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+  }
+  body.vf-modo-licao .lc-panel { padding: 14px; border-radius: 20px; }
+  body.vf-modo-licao .lc-cabeca { margin-bottom: 8px; }
+  body.vf-modo-licao .lc-cabeca .vf-lesson-tag { font-size: 12px; }
+  body.vf-modo-licao .lc-menu { padding: 6px 12px 6px 9px; }
+  body.vf-modo-licao .lc-trilha { gap: 5px; margin-bottom: 12px; }
+  body.vf-modo-licao .lc-trilha li { height: 26px; border-radius: 8px; font-size: 12px; }
+
+  body.vf-modo-licao .lc-byte { width: 60px; height: 67px; }
+  body.vf-modo-licao .lc-byte-mini { width: 44px; height: 49px; }
+  body.vf-modo-licao .lc-fala { min-height: 52px; margin-bottom: 10px; }
+  body.vf-modo-licao .lc-balao { font-size: 15px; padding: 8px 12px; }
+  body.vf-modo-licao .lc-topo { margin-bottom: 10px; }
+
+  body.vf-modo-licao .lc-cartao-topo { gap: 12px; margin-bottom: 10px; }
+  body.vf-modo-licao .lc-conceito p { font-size: 17px; }
+  body.vf-modo-licao .lc-exemplo-afirmacao { font-size: 19px; }
+  body.vf-modo-licao .lc-cartao .vf-next { position: sticky; bottom: 0; box-shadow: 0 -8px 20px rgba(20, 16, 60, .6), 0 0 16px rgba(162, 0, 255, .22); }
+
+  body.vf-modo-licao .lc-quiz .vf-question { font-size: clamp(19px, 5.4vw, 24px); padding: 22px 18px; }
+  body.vf-modo-licao .lc-opcoes:not(.lc-escolha) { flex-wrap: nowrap; gap: 10px; }
+  body.vf-modo-licao .lc-opcoes:not(.lc-escolha) .vf-btn { flex: 1 1 0; min-width: 0; }
+  body.vf-modo-licao .lc-opcoes .vf-btn { min-height: 56px; font-size: 17px; }
+  body.vf-modo-licao .lc-opcoes.lc-escolha { gap: 8px; }
+  body.vf-modo-licao .lc-opcoes.lc-escolha .vf-btn { min-height: 50px; padding: 12px 14px; font-size: 16px; }
+
+  body.vf-modo-licao .lc-folha { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
+  body.vf-modo-licao .lc-folha-in { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+  body.vf-modo-licao .lc-folha-txt { flex: 1 1 0; min-width: 0; }
+  body.vf-modo-licao .lc-folha-txt strong { font-size: 18px; }
+  body.vf-modo-licao .lc-folha-txt p { font-size: 15px; }
+  body.vf-modo-licao .lc-continuar { flex: 1 1 100%; min-height: 52px; }
+
+  body.vf-modo-licao .lc-stats { gap: 8px; }
+  body.vf-modo-licao .lc-stat { min-width: 0; flex: 1 1 0; padding: 8px 10px; }
+}
+
+/* ---------- Lição 2: rejogar fases pela trilha ---------- */
+body.vf-modo-licao .lc-trilha.lc-trilha-livre { position: relative; margin-bottom: 30px; }
+body.vf-modo-licao .lc-trilha.lc-trilha-livre::after {
+  content: "Toque numa fase para jogá-la de novo";
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+  text-align: center; font-size: 12px; font-weight: 600; color: rgba(159, 243, 255, .75);
+}
+body.vf-modo-licao .lc-trilha li.lc-abrir { cursor: pointer; transition: transform .15s, box-shadow .15s; }
+body.vf-modo-licao .lc-trilha li.lc-abrir:hover,
+body.vf-modo-licao .lc-trilha li.lc-abrir:focus-visible {
+  transform: translateY(-2px); outline: none;
+  box-shadow: 0 0 0 2px #00eaff, 0 0 14px rgba(0, 234, 255, .5);
+}
+@media (max-width: 768px) {
+  body.vf-modo-licao .lc-trilha.lc-trilha-livre { margin-bottom: 24px; }
+  body.vf-modo-licao .lc-trilha.lc-trilha-livre::after { font-size: 11px; top: calc(100% + 4px); }
+}
+
+/* Ícones Lucide (no lugar dos emojis) */
+.lc-estrelas span { display: inline-flex; }
+.lc-estrelas .acesa svg { filter: drop-shadow(0 0 10px rgba(255, 200, 0, .7)); }
+.lc-folha-icone .icone { stroke-width: 3; }
+.vf-btn .icone, .lc-combo .icone, .lc-byte-disse .icone, .vf-explain .icone { margin-right: .15em; }
+#lcSom .icone { font-size: 1.15em; }

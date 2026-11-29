@@ -389,3 +389,15 @@ body {
     --gh-title-grad: linear-gradient(90deg, #e879f9, #7c3aed);
 }
 
+
+/* Celular: cabeçalho preso no topo (antes flutuava no meio, junto com o tabuleiro);
+   tabuleiro + instruções continuam centralizados no espaço que sobra. */
+@media (max-width: 768px) {
+    .game-shell { justify-content: flex-start; padding-top: 0; }
+    .game-shell > .game-header { margin: 0 -12px; width: calc(100% + 24px) !important; }
+    .game-shell > .game-container { margin-top: auto; }
+    .game-shell > .instructions { margin-bottom: auto; }
+}
+
+/* Celular: o deslize no tabuleiro move as peças em vez de rolar a página */
+.grid-container { touch-action: none; -webkit-user-select: none; user-select: none; }

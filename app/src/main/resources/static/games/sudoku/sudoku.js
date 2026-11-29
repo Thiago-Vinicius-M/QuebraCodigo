@@ -240,7 +240,7 @@ function Sudoku() {
       {showWin && (
         <div className="win-overlay">
           <div className="win-content">
-            <h2>🏆 Parabéns! 🏆</h2>
+            <h2><QCIcone.Icone nome="trophy" /> Parabéns!</h2>
             <p>Você conseguiu o Sudoku</p>
             <button onClick={() => { setShowWin(false); newGame(diff); }}>Novo Jogo</button>
           </div>

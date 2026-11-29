@@ -213,7 +213,7 @@ public class Game2048Service {
         // Vitória: alguma peça atingiu WIN_TILE
         if (!state.isWon() && hasWinTile(state.getGrid())) {
             state.setWon(true);
-            state.setMessage("Parabéns! Você chegou em " + WIN_TILE + "! 🎉");
+            state.setMessage("Parabéns! Você chegou em " + WIN_TILE + "!");
             return;
         }
 

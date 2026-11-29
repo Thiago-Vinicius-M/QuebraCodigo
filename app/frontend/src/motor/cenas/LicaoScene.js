@@ -12,6 +12,7 @@ import { ATO2 } from "../licao/ato2.js";
 import { ATO3 } from "../licao/ato3.js";
 import { UI, eventos, EVENTOS } from "../eventos.js";
 import { salvarCheckpoint } from "../licao/checkpoint.js";
+import { acompanharFocoRetrato } from "../sistemas/telaRetrato.js";
 
 const ROTEIROS = { ato1: ATO1, ato2: ATO2, ato3: ATO3 };
 
@@ -37,6 +38,9 @@ export default class LicaoScene extends Phaser.Scene {
     camera.setBounds(0, 0, sala.largura, sala.altura);
     camera.centerOn(sala.largura / 2, sala.altura / 2);
     camera.fadeIn(700, 0, 0, 0);
+    // Celular em pé: a câmera volta a acompanhar os atores a cada ato (ver sistemas/telaRetrato.js).
+    this.__focoRetratoLigado = false;
+    this.__focoRetratoParado = false;
     // Checkpoint: ao começar um ato, ele vira o ponto de retomada se o aluno sair.
     salvarCheckpoint(this.chaveRoteiro, this.conceitosAnteriores);
     eventos.emit(EVENTOS.licaoPronta);
@@ -93,7 +97,8 @@ export default class LicaoScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       ctx.cancelado = true;
       ctx.faiscas?.parar();
-      for (const evento of [UI.tituloOk, UI.falaOk, UI.conceitoOk, UI.terminalExecutar, UI.terminalPeca, UI.reiniciar]) eventos.removeAllListeners(evento);
+      for (const evento of [UI.tituloOk, UI.falaOk, UI.conceitoOk, UI.escolhaOk, UI.terminalExecutar, UI.terminalPeca, UI.reiniciar]) eventos.removeAllListeners(evento);
+      ponteUi.aviso(null);
       ponteUi.fecharFala();
       ponteUi.fecharTerminal();
     });
@@ -115,6 +120,7 @@ export default class LicaoScene extends Phaser.Scene {
   update() {
     this.byte.atualizar();
     this.lito.atualizar();
+    acompanharFocoRetrato(this, [this.byte, this.lito]);
     this.luzByte.setPosition(this.byte.x, this.byte.y - 6).setAlpha(this.byte.isTinted ? 0.05 : 0.35);
   }
 }

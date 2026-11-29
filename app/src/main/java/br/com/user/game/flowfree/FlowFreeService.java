@@ -181,7 +181,7 @@ public class FlowFreeService {
                         grid[r * size + c] = color;
                         state.setHintsRemaining(state.getHintsRemaining() - 1);
                         checkWin(state);
-                        if (!state.isGameWon()) state.setMessage("💡 Dica usada!");
+                        if (!state.isGameWon()) state.setMessage("Dica usada!");
                         return state;
                     }
                 }
@@ -300,7 +300,7 @@ public class FlowFreeService {
             if (v == 0) return;
         }
         state.setGameWon(true);
-        state.setMessage("🎉 Parabéns! Você completou o nível " + (state.getLevelIndex() + 1) + "!");
+        state.setMessage("Parabéns! Você completou o nível " + (state.getLevelIndex() + 1) + "!");
     }
 
     /** BFS para verificar se os dois endpoints de uma cor estão conectados pelo grid. */

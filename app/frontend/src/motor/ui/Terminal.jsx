@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { UI, eventos } from "../eventos.js";
 import { useEvento } from "./useEvento.js";
+import { ChevronDown, ChevronUp, Play } from "lucide-react";
 
 // Terminal de emergência do Byte, encaixado na lateral: o aluno monta o programa com peças, aperta EXECUTAR e
 // acompanha a linha acesa enquanto o Byte age no mapa. Sem digitação livre nesta lição (ver roteiro).
@@ -136,8 +137,8 @@ export default function Terminal() {
               {linha === i && <span className="licao-linha-exec">executando</span>}
               {editando && reordenavel && (
                 <span className="licao-linha-ordem">
-                  <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir a linha">▲</button>
-                  <button onClick={() => mover(i, 1)} disabled={i === programa.length - 1} title="Descer a linha">▼</button>
+                  <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir a linha" aria-label="Subir a linha"><ChevronUp size="1em" strokeWidth={3} aria-hidden="true" /></button>
+                  <button onClick={() => mover(i, 1)} disabled={i === programa.length - 1} title="Descer a linha" aria-label="Descer a linha"><ChevronDown size="1em" strokeWidth={3} aria-hidden="true" /></button>
                 </span>
               )}
               {editando && (
@@ -203,7 +204,7 @@ export default function Terminal() {
             ))}
           </div>
           <button className="licao-botao licao-executar" disabled={!completo} onClick={executar}>
-            EXECUTAR ▶
+            EXECUTAR <Play size="0.9em" fill="currentColor" aria-hidden="true" style={{ verticalAlign: "-0.1em" }} />
           </button>
         </>
       )}

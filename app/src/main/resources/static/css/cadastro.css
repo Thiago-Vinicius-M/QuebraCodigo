@@ -224,3 +224,28 @@ body {
   box-shadow: 0 0 0 1000px transparent inset;
   transition: background-color 600000s 0s, color 600000s 0s;
 }
+
+/* -----------------------------
+   CELULAR (<= 768px): só tamanhos; o desktop não muda.
+   Campos com 52px de altura e fonte 16px (sem zoom automático no iOS),
+   botão "Criar conta" largo e mais espaço entre Google e o botão.
+------------------------------ */
+@media (max-width: 768px) {
+    .page-container { padding: calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
+    .form-header { margin-bottom: 18px; }
+    .form-title { font-size: 24px; }
+    .register-form { width: 100%; max-width: 440px; gap: 12px; }
+    .name-group { gap: 12px; }
+    .input-wrapper { min-height: 52px; padding: 0 18px; }
+    .input-wrapper input { font-size: 16px; min-height: 50px; }
+    .social-section { margin-top: 10px; gap: 10px; }
+    .social-section p { font-size: 15px; }
+    .social-icons img { width: 40px; height: 40px; }
+    .submit-button { min-height: 54px; margin-top: 10px; font-size: 17px; }
+}
+
+/* Celular: sem o retângulo azul do toque e sem contorno de foco ao tocar (o teclado continua com :focus-visible) */
+@media (max-width: 768px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    :focus:not(:focus-visible) { outline: none; }
+}

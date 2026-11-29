@@ -895,8 +895,8 @@ body.animations-off *::after {
     box-shadow: 0 6px 16px rgba(4, 6, 24, 0.45);
 }
 
-.trilha-arte-vf b { background: #0fa; transform: rotate(-6deg); }
-.trilha-arte-vf i { background: #ff5a7a; transform: rotate(6deg); }
+.trilha-arte-vf b { background: linear-gradient(135deg, #00eaff, #6a7dff); transform: rotate(-6deg); }
+.trilha-arte-vf i { background: linear-gradient(135deg, #c77dff, #7c3aed); color: #fff; transform: rotate(6deg); }
 
 .trilha-info { flex: 1; min-width: 0; }
 
@@ -1194,4 +1194,182 @@ body {
 
 @media (max-height: 720px) {
     .side-item { padding-top: 7px; padding-bottom: 7px; }
+}
+
+/* =====================================================================
+   CELULAR (<= 768px) — só tamanhos e posições; o desktop não muda.
+   - sidebar vira gaveta: três traços no canto superior esquerdo abrem a mesma sidebar, com os nomes
+   - a home pode rolar na vertical (sem rolagem lateral)
+   - card da lição: arte em cima, texto embaixo, botão largo
+   - Jogos e Cursos em fileira com rolagem lateral e nomes inteiros
+   ===================================================================== */
+@media (max-width: 768px) {
+    html, body, #root { height: auto; min-height: 100%; }
+    #root { width: 100%; min-width: 0; }
+    body {
+        padding-left: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+        min-height: 100svh;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+    .container, .content-viewport, .content-scalable, .content {
+        height: auto;
+        overflow: visible;
+    }
+    .container { padding: calc(14px + env(safe-area-inset-top)) 14px 18px; }
+    .content { gap: 10px; }
+    /* "Bem-vindo" ao lado dos três traços */
+    .content > span {
+        font-size: 22px;
+        margin-bottom: 2px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        padding-left: 54px;
+    }
+
+    /* --- menu: três traços + gaveta (a sidebar do desktop, aberta, com os nomes) --- */
+    .home-menu-btn {
+        position: fixed;
+        top: calc(14px + env(safe-area-inset-top));
+        left: 14px;
+        z-index: 260;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 0;
+        border: 1px solid rgba(120, 160, 255, 0.25);
+        border-radius: 12px;
+        background: rgba(12, 18, 52, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        cursor: pointer;
+    }
+    .home-menu-btn span {
+        display: block;
+        width: 22px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: #fff;
+        transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .home-menu-btn.is-aberto span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .home-menu-btn.is-aberto span:nth-child(2) { opacity: 0; }
+    .home-menu-btn.is-aberto span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    .home-menu-fundo {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 240;
+        background: rgba(2, 4, 18, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+    body.home-menu-aberto .home-menu-fundo { opacity: 1; pointer-events: auto; }
+    body.home-menu-aberto { overflow: hidden; }
+
+    .sidebar,
+    .sidebar:hover,
+    .sidebar:focus-within {
+        top: 0;
+        bottom: 0;
+        width: min(78vw, 280px);
+        height: 100svh;
+        padding: calc(72px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
+        z-index: 250;
+        gap: 6px;
+        background: linear-gradient(180deg, rgba(12, 18, 52, 0.97), rgba(40, 20, 90, 0.97));
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        border-right: 1px solid rgba(120, 160, 255, 0.25);
+        box-shadow: 12px 0 40px rgba(4, 6, 24, 0.55);
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.28s;
+    }
+    body.home-menu-aberto .sidebar {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+    }
+    /* a animação de entrada da home (slide-left) não pode brigar com a gaveta */
+    .sidebar.slide-left { animation: none; opacity: 1; }
+    .side-item { padding: 12px 14px; }
+    .side-item img { width: 28px; height: 28px; }
+    .side-rotulo { opacity: 1; transform: none; font-size: 17px; }
+
+    /* --- card da lição --- */
+    .welcome-section.trilha { --arte: 112px; --z: 1.45; gap: 12px; padding: 16px; border-radius: 20px; }
+    .trilha-corpo { flex-direction: column; align-items: stretch; gap: 12px; }
+    .trilha-arte { width: 100%; height: var(--arte); }
+    .trilha-titulo { font-size: 24px; margin: 8px 0 4px; }
+    .trilha-resumo { font-size: 16px; }
+    .trilha-descricao {
+        font-size: 14px;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .trilha-tag { font-size: 11px; }
+    .trilha-rodape { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 14px; }
+    .trilha-pontinhos { justify-content: center; align-self: center; gap: 14px; }
+    .trilha-ponto { width: 16px; height: 16px; }
+    .trilha-acao { min-width: 0; width: 100%; }
+    .trilha-status { font-size: 13px; }
+    .trilha-cta { width: 100%; min-height: 52px; font-size: 18px; }
+
+    /* --- Jogos e Cursos: fileira com rolagem lateral --- */
+    .cards-section h2,
+    .content > h2 { font-size: 20px; margin: 10px 0 8px; }
+    .cards-grid {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        margin: 0 -14px;
+        padding: 4px 14px 8px;
+        width: auto;
+    }
+    .cards-grid::-webkit-scrollbar { display: none; }
+    .card-button {
+        flex: 0 0 104px;
+        width: 104px;
+        min-height: 112px;
+        padding: 12px 8px;
+        gap: 8px;
+        scroll-snap-align: start;
+        border-radius: 18px;
+    }
+    .card-button img,
+    .course-zoom img { flex: none; height: 56px; max-height: 56px; }
+    .card-button p { font-size: 13px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+    .card-button:hover { transform: none; }
+    body.compact-cards .card-button img { width: auto; height: 48px; }
+
+}
+
+/* Os três traços e o fundo escuro da gaveta só existem no celular */
+.home-menu-btn,
+.home-menu-fundo { display: none; }
+@media (max-width: 768px) {
+    .home-menu-btn { display: inline-flex; }
+    .home-menu-fundo { display: block; }
+}
+
+/* Celular: sem o retângulo azul do toque e sem contorno de foco ao tocar (o teclado continua com :focus-visible) */
+@media (max-width: 768px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    :focus:not(:focus-visible) { outline: none; }
 }

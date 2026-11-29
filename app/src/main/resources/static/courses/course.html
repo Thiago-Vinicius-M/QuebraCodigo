@@ -27,14 +27,27 @@
 </head>
 <body>
 <div class="course-page">
-    <!-- Sidebar estilo W3Schools: navegação do curso -->
-    <aside class="course-sidebar">
+    <!-- Barra do topo (só no celular): seta para a home, menu das seções e nome do curso -->
+    <header class="course-topbar">
+        <a href="../index.html" class="course-topbar-voltar" aria-label="Voltar para a home">
+            <img src="../img/games/sidebar-topbar/setaVoltar.png" alt="">
+        </a>
+        <button type="button" class="course-topbar-menu" id="course-menu-btn"
+                aria-label="Ver as seções do curso" aria-expanded="false" aria-controls="course-sidebar">
+            <span></span><span></span><span></span>
+        </button>
+        <span class="course-topbar-titulo" id="course-topbar-titulo">Curso</span>
+    </header>
+    <div class="course-menu-fundo" id="course-menu-fundo"></div>
+
+    <!-- Sidebar estilo W3Schools: navegação do curso (no celular, gaveta aberta pelo menu) -->
+    <aside class="course-sidebar" id="course-sidebar">
         <div class="course-logo" id="course-logo"><span>Curso</span></div>
         <h2 class="course-nav-title" id="course-nav-title">Conteúdo</h2>
         <nav class="course-nav-wrap">
             <ul class="course-nav" id="course-nav"></ul>
         </nav>
-        <a href="../index.html" class="course-btn-home">← Home</a>
+        <a href="../index.html" class="course-btn-home"><i data-icone="arrow-left"></i> Home</a>
     </aside>
 
     <!-- Área principal -->
@@ -47,13 +60,14 @@
                 <div id="lesson-area" class="lesson-area"></div>
 
                 <div class="course-prev-next" id="prev-next" style="display:none;">
-                    <button class="course-prev" type="button" id="btn-prev">◀ Anterior</button>
-                    <button class="course-next" type="button" id="btn-next">Próximo ▶</button>
+                    <button class="course-prev" type="button" id="btn-prev"><i data-icone="chevron-left"></i> Anterior</button>
+                    <button class="course-next" type="button" id="btn-next">Próximo <i data-icone="chevron-right"></i></button>
                 </div>
             </article>
         </div>
     </main>
 </div>
+<script src="../js/icones.js"></script>
 <script type="module" src="../js/course.js"></script>
 </body>
 </html>

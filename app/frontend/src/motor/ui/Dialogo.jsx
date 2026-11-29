@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { UI, eventos } from "../eventos.js";
 import { useEvento } from "./useEvento.js";
+import { ChevronDown } from "lucide-react";
 import byteUrl from "../assets/byte/spritesheet/byte_spritesheet.png?url";
 import tybeUrl from "../assets/figurantes/png/robo_verde.png?url";
 import litoUrl from "../assets/protagonista/spritesheet/protagonista_spritesheet.png?url";
+import cientistaUrl from "../assets/figurantes/png/cientista_loiro.png?url";
 
 const FOLHAS = {
   byte: { url: byteUrl, colunas: 20, linhas: 3, l: 32, a: 32, recorteY: 0 },
   tybe: { url: tybeUrl, colunas: 20, linhas: 3, l: 32, a: 32, recorteY: 0 },
   lito: { url: litoUrl, colunas: 16, linhas: 3, l: 32, a: 48, recorteY: 0 },
+  cientista: { url: cientistaUrl, colunas: 16, linhas: 3, l: 32, a: 48, recorteY: 0 },
 };
 const MS_POR_LETRA = 22;
-const TOM = { byte: 880, lito: 520, tybe: 1200, narracao: 360 };
+const TOM = { byte: 880, lito: 520, tybe: 1200, cientista: 660, narracao: 360 };
 let audio = null;
 // Bip de digitação (Web Audio, sem arquivo). Só toca depois do primeiro clique (regra dos navegadores).
 function bip(quem) {
@@ -50,7 +53,7 @@ function Retrato({ folha, quadro }) {
           backgroundImage: `url(${f.url})`,
           backgroundSize: `calc(var(--u) * ${f.colunas * f.l * escala}) calc(var(--u) * ${f.linhas * f.a * escala})`,
           backgroundPosition: `calc(var(--u) * ${-col * f.l * escala}) calc(var(--u) * ${-lin * f.a * escala})`,
-          marginTop: folha === "lito" ? `calc(var(--u) * ${-2 * escala})` : 0,
+          marginTop: folha === "lito" || folha === "cientista" ? `calc(var(--u) * ${-2 * escala})` : 0,
         }}
       />
     </div>
@@ -104,7 +107,7 @@ export default function Dialogo({ registrarAvanco }) {
         {fala.nome && <div className="licao-dialogo-nome">{fala.nome}</div>}
         <div className="licao-dialogo-texto">{fala.texto.slice(0, visiveis)}</div>
       </div>
-      {completo && !respondida && <div className="licao-dialogo-seta">▼</div>}
+      {completo && !respondida && <div className="licao-dialogo-seta"><ChevronDown size="1em" strokeWidth={3} aria-hidden="true" /></div>}
     </div>
   );
 }

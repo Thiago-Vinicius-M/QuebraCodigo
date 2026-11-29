@@ -539,8 +539,13 @@ body {
 }
 
 .course-run-btn::before {
-  content: "▶";
-  font-size: 11px;
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .course-run-btn:hover {
@@ -943,3 +948,115 @@ html.glass-off .lesson-area .course-section {
 .py-entradas code { color: var(--amber); }
 .rc-html-preview { width: 100%; min-height: 180px; border: 0; border-radius: 10px; background: #fff; margin-top: 8px; }
 .rc-simulado { margin: 8px 0 0; font-size: 12.5px; color: var(--text-muted); }
+
+/* ============== Barra do topo + gaveta de seções (só no celular) ============== */
+.course-topbar, .course-menu-fundo { display: none; }
+
+@media (max-width: 768px) {
+  .course-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* Barra do topo: seta (a mesma dos jogos) + três traços + nome do curso */
+  .course-topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 56px;
+    padding: env(safe-area-inset-top) 12px 0 6px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    z-index: 6;
+  }
+  .course-topbar-voltar,
+  .course-topbar-menu {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .course-topbar-voltar:active,
+  .course-topbar-menu:active { background: rgba(255, 255, 255, 0.1); }
+  .course-topbar-voltar img { height: 1.5rem; }
+  .course-topbar-menu { flex-direction: column; gap: 5px; }
+  .course-topbar-menu span {
+    display: block;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: #fff;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+  body.course-menu-aberto .course-topbar-menu span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+  body.course-menu-aberto .course-topbar-menu span:nth-child(2) { opacity: 0; }
+  body.course-menu-aberto .course-topbar-menu span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+  .course-topbar-titulo {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Gaveta: a sidebar do desktop desliza da esquerda, por baixo da barra do topo */
+  .course-sidebar {
+    position: fixed;
+    top: calc(56px + env(safe-area-inset-top));
+    bottom: 0;
+    left: 0;
+    width: min(84vw, 320px);
+    height: auto;
+    max-height: none;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+    border-right: 1px solid var(--border);
+    border-bottom: none;
+    background: rgba(10, 14, 40, 0.97);
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5);
+    transform: translateX(-102%);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 8;
+  }
+  body.course-menu-aberto .course-sidebar { transform: none; }
+  .course-sidebar .course-logo,
+  .course-sidebar .course-btn-home { display: none; } /* a seta da barra do topo já volta para a home */
+  .course-nav a { min-height: 44px; display: flex; align-items: center; }
+
+  .course-menu-fundo {
+    display: block;
+    position: fixed;
+    inset: calc(56px + env(safe-area-inset-top)) 0 0 0;
+    background: rgba(4, 6, 24, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 7;
+  }
+  body.course-menu-aberto .course-menu-fundo { opacity: 1; pointer-events: auto; }
+
+  .course-prev, .course-next { min-height: 48px; }
+  .rc-quiz-opcoes button { min-height: 48px; }
+}
+
+/* Celular: sem o retângulo azul do toque e sem contorno de foco ao tocar (o teclado continua com :focus-visible) */
+@media (max-width: 768px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    :focus:not(:focus-visible) { outline: none; }
+}

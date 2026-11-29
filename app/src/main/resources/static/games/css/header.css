@@ -465,3 +465,44 @@
 .game-header.gh-fit-4 .game-stat-label,
 .game-header.gh-fit-4 .score-label,
 .game-header.gh-fit-4 .info-label { font-size: 10px !important; }
+
+/* ---------- CELULAR (<= 768px): cabeçalho em 2 linhas compactas ----------
+   Linha 1: voltar + título. Linha 2: as ações numa única fileira, que rola
+   para o lado se não couber (antes quebravam em até 3 linhas e o header
+   chegava a 220px, empurrando o tabuleiro). Só tamanho/posição; o desktop
+   não muda. A Lição 2 (body.vf-modo-licao) tem cabeçalho próprio de 1 linha. */
+@media (max-width: 768px) {
+  /* altura real do cabeçalho de 2 linhas: os tabuleiros usam --play-h = 100svh - --header-h */
+  body:not(.vf-modo-licao) { --header-h: 102px; --play-h: calc(100svh - 102px); }
+  body:not(.vf-modo-licao) .game-header {
+    display: grid !important;
+    grid-template-columns: 44px minmax(0, 1fr) 44px !important;
+    grid-template-areas: "voltar titulo ." "acoes acoes acoes";
+    align-items: center !important;
+    padding: calc(6px + env(safe-area-inset-top)) 10px 8px !important;
+    column-gap: 6px !important;
+    row-gap: 6px !important;
+    min-height: 0 !important;
+  }
+  body:not(.vf-modo-licao) .game-header .go-back { grid-area: voltar; width: 44px; height: 40px; }
+  body:not(.vf-modo-licao) .game-header .game-title {
+    grid-area: titulo;
+    justify-content: center;
+    font-size: 22px !important;
+    line-height: 1.2;
+  }
+  body:not(.vf-modo-licao) .game-header > .controls,
+  body:not(.vf-modo-licao) .game-header > .game-actions {
+    grid-area: acoes;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    justify-content: safe center !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  body:not(.vf-modo-licao) .game-header > .controls::-webkit-scrollbar,
+  body:not(.vf-modo-licao) .game-header > .game-actions::-webkit-scrollbar { display: none; }
+  body:not(.vf-modo-licao) .game-header > .controls > *,
+  body:not(.vf-modo-licao) .game-header > .game-actions > * { flex-shrink: 0 !important; }
+}

@@ -3,7 +3,6 @@ import { UI, eventos } from "../eventos.js";
 import { esperar } from "../sistemas/encenacao.js";
 import { distanciaNaFrente, executarPrograma, mostrarVisao } from "./comandosRobo.js";
 import { criarFigurante } from "./figurantes.js";
-import { TEXTURAS_PROPS } from "./props.js";
 import { montarCenarioAto2 } from "./cenarioAto2.js";
 
 // Ato 2 de "O Computador Não Adivinha Nada": o robô que não conhece o caminho.
@@ -138,7 +137,7 @@ function vistaGeral(ctx, ligar) {
     camera.stopFollow();
     camera.removeBounds();
     camera.pan(largura / 2, altura / 2, 600, "Sine.easeInOut");
-    zoom(ctx, Math.min(640 / largura, 360 / altura), 600);
+    zoom(ctx, Math.min(camera.width / largura, camera.height / altura), 600); // tamanho real da tela (no retrato não é 640×360)
   } else {
     camera.setBounds(0, 0, ctx.sala.largura, ctx.sala.altura);
     camera.startFollow(ctx.byte, true, 0.08, 0.08);
@@ -146,48 +145,138 @@ function vistaGeral(ctx, ligar) {
   }
 }
 
-// Caça ao tesouro: a porta da oficina está trancada. Um bilhete na porta leva a um móvel, que tem outro bilhete...
-// até a chave. `onde` = nome do objeto no mapa; `achado` = fala ao chegar; `charada` = a próxima pista.
+// Missão secundária (opcional): a Dra. Íris perdeu o celular. Um robô de serviço "engraçado demais" (treinado com um
+// modelo de IA de humor) esconde o celular e espalha bilhetes com charadas. Se o aluno aceitar ajudar, a porta da
+// oficina só abre depois de achar o celular; se recusar, a porta já leva ao ato 3. Dá para aceitar depois, tocando nela.
+// `onde` = nome do objeto no mapa; `charada` = a pista que leva até ele; `achado` = fala ao chegar.
+const CIENTISTA = "cientista_loiro";
+const NOME_CIENTISTA = "DRA. ÍRIS";
 const CACA = [
   {
-    onde: "porta",
-    achado: "Trancada. ...Tem um bilhete colado na porta.",
-    charada: "\"Comece onde ninguém trabalha: ali se senta, se cochila e se esquece da hora.\"",
-  },
-  {
     onde: "sofa",
+    charada: "\"Comece onde ninguém trabalha: ali se senta, se cochila e se esquece da hora.\"",
     achado: "Tinha um bilhete entre as almofadas!",
-    charada: "\"Agora procure quem bebe luz e nunca sente sede. Verde, de folhas, mora num vaso.\"",
   },
   {
     onde: "planta",
+    charada: "\"Agora procure quem bebe luz e nunca sente sede. Verde, de folhas, mora num vaso.\"",
     achado: "Debaixo do vaso! Outro bilhete.",
-    charada: "\"Quem gira o dia inteiro sem sair do lugar, e só serve para espantar o calor?\"",
   },
   {
     onde: "ventiladorCanto",
+    charada: "\"Quem gira o dia inteiro sem sair do lugar, e só serve para espantar o calor?\"",
     achado: "Preso na grade do ventilador... mais um!",
-    charada: "\"Último: sou vermelho, fico de pé no meio da oficina, perto do carrinho de ferramentas, e só me chamam na emergência.\"",
   },
-  { onde: "extintor", achado: "Atrás do extintor... A CHAVE DA PORTA!", charada: null },
+  {
+    onde: "extintor",
+    charada: "\"Último: sou vermelho, fico de pé no meio da oficina, perto do carrinho de ferramentas, e só me chamam na emergência.\"",
+    achado: "Atrás do extintor... O CELULAR DA DOUTORA!",
+  },
 ];
 const TITULO_PEN = "TERMINAL · PEN DRIVE CONECTADO";
+const AVISO_MAPA = "Toque em qualquer ponto do mapa: o Byte vai até lá";
+
+// Distância (px) em que o Byte, passando com o Lito, "esbarra" na Dra. Íris e ela pede ajuda.
+const RAIO_CIENTISTA = 80;
+
+// Primeiro encontro com a Dra. Íris: ela reclama do celular e oferece a missão secundária.
+async function encontrarCientista(ctx) {
+  ctx.cientistaEncontrada = true;
+  const c = ctx.cientista;
+  await mostrar(ctx, c.x, c.y);
+  destacar(ctx, c.x, c.y + 10);
+  await dizer(
+    ctx,
+    fala("cientista", "De novo não! CADÊ O MEU CELULAR?!", { nome: NOME_CIENTISTA }),
+    fala("lito", "Tudo bem com a senhora?"),
+    fala("cientista", "Aquele robô laranja vive escondendo o meu celular. E ainda espalha bilhetes com dicas pela oficina para eu achar.", { nome: NOME_CIENTISTA }),
+    fala("lito", "Por que ele faz isso?", { expressao: "surpreso" }),
+    fala("cientista", "Estávamos treinando um modelo de IA para deixar ele mais engraçado, mas acho que saiu um pouco do controle.", { nome: NOME_CIENTISTA }),
+    fala("cientista", "Se encontrar meu celular, eu te dou tokens infinitos desse modelo de IA.", { nome: NOME_CIENTISTA }),
+    fala("byte", "Tokens infinitos... Tentador.", { expressao: "interagindo" }),
+  );
+  await oferecerMissao(ctx);
+  await enquadrarMapa(ctx);
+}
+
+// Executa a viagem e avisa se o Byte passou perto da cientista em algum momento do caminho.
+async function viajarVigiandoCientista(ctx, programa) {
+  const { cena, byte, cientista } = ctx;
+  let perto = false;
+  const vigiar = () => {
+    if (!perto && Math.hypot(byte.x - cientista.x, byte.y - cientista.y) <= RAIO_CIENTISTA) perto = true;
+  };
+  cena.events.on("update", vigiar);
+  try {
+    await executarPrograma(programa, ctx);
+  } finally {
+    cena.events.off("update", vigiar);
+  }
+  vigiar();
+  return perto;
+}
+
+// Pergunta se o aluno quer a missão secundária. Devolve true se aceitou.
+async function oferecerMissao(ctx) {
+  ctx.ui.fecharFala();
+  const i = await ctx.ui.escolha({
+    rotulo: "MISSÃO SECUNDÁRIA",
+    titulo: "Achar o celular da Dra. Íris?",
+    texto: "Opcional. Se aceitar, a porta da oficina só abre depois que o celular aparecer. Se não, é só ir até a porta.",
+    opcoes: [{ rotulo: "Ajudar a cientista" }, { rotulo: "Agora não, vou para a porta", secundaria: true }],
+  });
+  ctx.missaoCelular = i === 0 ? "aceita" : "recusada";
+  if (ctx.missaoCelular === "aceita") {
+    ctx.caca = 0;
+    await dizer(
+      ctx,
+      fala("cientista", "Obrigada! O bilhete de hoje estava grudado no meu monitor:", { nome: NOME_CIENTISTA }),
+      fala("cientista", CACA[0].charada, { nome: NOME_CIENTISTA }),
+      fala("byte", "Charadas. Eu adoro charadas. Mentira. Mas vamos lá."),
+    );
+  } else {
+    await dizer(ctx, fala("cientista", "Tudo bem. Se mudar de ideia, é só vir falar comigo.", { nome: NOME_CIENTISTA }));
+  }
+  return ctx.missaoCelular === "aceita";
+}
+
+// Celular desenhado (sem imagem): corpo escuro, tela ciano acesa.
+function criarCelular(cena, x, y) {
+  const g = cena.add.graphics({ x, y }).setDepth(2000);
+  g.fillStyle(0x141a33, 1).fillRoundedRect(-6, -10, 12, 20, 2);
+  g.fillStyle(0x30f8f8, 1).fillRect(-4, -7, 8, 12);
+  g.fillStyle(0xffffff, 1).fillCircle(0, 7.5, 1);
+  return g;
+}
+
+function textoDaPista(ctx) {
+  if (ctx.missaoCelular !== "aceita" || ctx.celularAchado) return null;
+  return `Missão secundária · pista ${ctx.caca + 1}/${CACA.length}: ${CACA[ctx.caca].charada}`;
+}
 
 async function desafioPenDrive(ctx) {
   const { ui, efeitos, grade } = ctx;
   const porta = ctx.pontos.destino_portaOficina;
   const blocoPorta = grade.blocoDe(porta.x, porta.y);
   const pecas = [{ id: "irPara", rotulo: "robo.irPara", parametro: { tipo: "opcao", opcoes: [] } }];
-  const mensagem = "Toque em robo.irPara e depois em QUALQUER lugar do mapa: chão, móvel, pessoa, robô. O pen drive traça a rota na hora.";
+  const mensagem = "1) Toque em robo.irPara.  2) Toque em QUALQUER lugar do mapa: chão, móvel, pessoa, robô. O pen drive traça a rota na hora.";
   for (;;) {
-    // Toca na peça robo.irPara → câmera se afasta para escolher; toca no destino → câmera volta e o Byte vai.
-    const pista = ctx.caca > 0 && ctx.caca < CACA.length ? `Pista: ${CACA[ctx.caca - 1].charada}` : mensagem;
-    const enviado = ui.terminal({ titulo: TITULO_PEN, pecas, maxLinhas: 1, mensagem: pista });
+    // Toca na peça robo.irPara → câmera se afasta e o aviso pede um ponto do mapa; toca no destino → o Byte vai.
+    const enviado = ui.terminal({
+      titulo: TITULO_PEN,
+      pecas,
+      maxLinhas: 1,
+      mensagem: textoDaPista(ctx) ?? mensagem,
+      dica: ctx.viagensTotal ? undefined : { peca: "irPara" },
+    });
     await new Promise((resolve) => eventos.once(UI.terminalPeca, resolve));
     vistaGeral(ctx, true);
+    ui.aviso(AVISO_MAPA);
     const alvo = await new Promise((resolve) => (ctx.cliqueMapa = resolve));
     ctx.cliqueMapa = null;
+    ui.aviso(null);
     vistaGeral(ctx, false);
+    ctx.viagensTotal = (ctx.viagensTotal ?? 0) + 1;
     // Objetivo: a porta de cima (a porta, os pilares dela ou o bloco na frente).
     const naPorta = ["porta", "pilarLuz"].includes(alvo.nome) || (alvo.c === blocoPorta.c && alvo.r === blocoPorta.r);
     const nome = naPorta ? "portaOficina" : alvo.tipo === "bloco" ? "chao" : alvo.nome;
@@ -202,32 +291,48 @@ async function desafioPenDrive(ctx) {
     await enviado;
     ui.painel({ titulo: TITULO_PEN, pecas, programa: [{ peca: "irPara", valor: nome }] });
     await esperar(ctx.cena, 250);
-    await executarPrograma([{ peca: "irPara", valor: nome }], ctx);
-    // Porta: trancada até achar a chave (a primeira visita dá a primeira pista).
+    const passouPerto = await viajarVigiandoCientista(ctx, [{ peca: "irPara", valor: nome }]);
+
+    // Passou perto da Dra. Íris pela primeira vez: ela pede ajuda (só agora, nunca sozinha).
+    if (passouPerto && !ctx.cientistaEncontrada) {
+      await encontrarCientista(ctx);
+      if (!naPorta) continue;
+    }
+
+    // Porta: abre, a não ser que o aluno tenha aceitado a missão e o celular ainda não tenha aparecido.
     if (naPorta) {
-      if (ctx.temChave) return;
-      if (!ctx.caca) {
-        ctx.caca = 1;
-        efeitos.cintilar(porta.x, porta.y - 30);
-        await dizer(ctx, fala("byte", CACA[0].achado), fala("lito", "Uma charada?"), fala("byte", CACA[0].charada));
-      } else {
-        await dizer(ctx, fala("byte", "Ainda trancada. A pista era: " + CACA[ctx.caca - 1].charada, { expressao: "confuso" }));
-      }
+      if (ctx.missaoCelular !== "aceita" || ctx.celularAchado) return;
+      await dizer(ctx, fala("byte", "Trancada. Promessa é promessa: primeiro o celular da doutora. A pista era: " + CACA[ctx.caca].charada, { expressao: "confuso" }));
       continue;
     }
-    // Pista certa: próximo bilhete (ou a chave).
-    const etapa = ctx.caca ? CACA[ctx.caca] : null;
+
+    // A Dra. Íris: oferece a missão (se ainda não aceitou), repete a pista ou agradece.
+    if (alvo.nome === CIENTISTA) {
+      if (!ctx.cientistaEncontrada) await encontrarCientista(ctx);
+      else if (ctx.missaoCelular !== "aceita") await oferecerMissao(ctx);
+      else if (!ctx.celularAchado) await dizer(ctx, fala("cientista", "Achou? A pista era: " + CACA[ctx.caca].charada, { nome: NOME_CIENTISTA }));
+      else await dizer(ctx, fala("cientista", "Obrigada de novo! Aproveitem os tokens.", { nome: NOME_CIENTISTA }));
+      continue;
+    }
+
+    // Pista certa: próximo bilhete (ou o celular).
+    const etapa = ctx.missaoCelular === "aceita" && !ctx.celularAchado ? CACA[ctx.caca] : null;
     if (etapa && alvo.nome === etapa.onde) {
       efeitos.explosao(alvo.sprite.x, alvo.sprite.y, [0xffb45a, 0xffffff]);
       ctx.caca++;
-      if (!etapa.charada) {
-        ctx.temChave = true;
-        const chave = ctx.cena.add.image(alvo.sprite.x, alvo.sprite.y, TEXTURAS_PROPS.chaveDaPorta).setDepth(2000);
-        await efeitos.flutuar(chave, ctx.byte.x, ctx.byte.y - 26, 700);
-        await dizer(ctx, fala("byte", etapa.achado, { expressao: "interagindo" }), fala("lito", "Agora sim. Pra porta!"));
-        chave.destroy();
+      if (ctx.caca >= CACA.length) {
+        ctx.celularAchado = true;
+        const celular = criarCelular(ctx.cena, alvo.sprite.x, alvo.sprite.y);
+        await efeitos.flutuar(celular, ctx.byte.x, ctx.byte.y - 26, 700);
+        await dizer(
+          ctx,
+          fala("byte", etapa.achado, { expressao: "interagindo" }),
+          fala("cientista", "MEU CELULAR! Obrigada! Como prometido: tokens infinitos do modelo de IA para vocês.", { nome: NOME_CIENTISTA }),
+          fala("lito", "Tokens infinitos! Agora sim, pra porta!"),
+        );
+        celular.destroy();
       } else {
-        await dizer(ctx, fala("byte", etapa.achado), fala("byte", etapa.charada));
+        await dizer(ctx, fala("byte", etapa.achado), fala("byte", CACA[ctx.caca].charada));
       }
       continue;
     }
@@ -286,7 +391,8 @@ export const ATO2 = {
     figurantes.push(criarFigurante(cena, { folha: "cientista_grisalho", x: 304, y: 226, dir: "cima", estado: "digitando" }));
     figurantes.push(criarFigurante(cena, { folha: "cientista_preto", x: 168, y: 482, dir: "cima", estado: "digitando" }));
     figurantes.push(criarFigurante(cena, { folha: "cientista_ruivo", x: 1000, y: 486, ate: { x: 1000, y: 700 } }));
-    figurantes.push(criarFigurante(cena, { folha: "cientista_loiro", x: 1150, y: 546 }));
+    ctx.cientista = criarFigurante(cena, { folha: CIENTISTA, x: 1150, y: 546 });
+    figurantes.push(ctx.cientista);
     figurantes.push(criarFigurante(cena, { folha: "robo_laranja", x: 860, y: 420, ate: { x: 980, y: 420 }, velocidade: 50 }));
     figurantes.push(criarFigurante(cena, { folha: "robo_laranja", x: 820, y: 236, ate: { x: 940, y: 236 }, velocidade: 55 }));
   },
@@ -315,12 +421,14 @@ export const ATO2 = {
     fala("byte", "Fechado. ...Ele nunca devolve nada.", { expressao: "interagindo" }),
     { efeito: (ctx) => { ctx.efeitos.explosao(ctx.byte.x, ctx.byte.y - 8); ctx.efeitos.cintilar(ctx.byte.x, ctx.byte.y - 14); } },
     fala("byte", "Conectado! Agora você só diz PARA ONDE. Qualquer lugar. A oficina fica naquela porta lá em cima, quando você quiser."),
+
+    // 2.3 missão secundária (opcional): a Dra. Íris só pede ajuda quando o Byte passa perto dela (ver desafioPenDrive)
     { efeito: (ctx) => enquadrarMapa(ctx) },
     { desafio: desafioPenDrive },
 
     // 2.4 chegada
     { efeito: (ctx) => { ctx.ui.fecharTerminal(); ctx.efeitos.explosao(ctx.byte.x, ctx.byte.y); return aproximar(ctx); } },
-    fala("byte", "Chave na fechadura... CLIC.", { expressao: "interagindo" }),
+    fala("byte", "Porta da oficina... CLIC.", { expressao: "interagindo" }),
     fala("lito", "Abriu! A oficina de reparos!"),
     fala("byte", "E eu atravessei a oficina inteira sem contar um bloco. O pen drive fez as contas."),
     fala("lito", "Quem escreveu esse algoritmo?"),

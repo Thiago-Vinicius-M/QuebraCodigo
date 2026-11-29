@@ -465,7 +465,32 @@ function renderSidebar(course, lessons, currentLicaoId, codigo) {
     li.appendChild(a);
     nav.appendChild(li);
   });
+  const tituloTopo = document.getElementById("course-topbar-titulo");
+  if (tituloTopo) tituloTopo.textContent = course.titulo || "Curso";
 }
+
+// Celular: os três traços da barra do topo abrem a sidebar como gaveta (fundo escuro, Esc ou link fecham)
+(function menuDoCurso() {
+  if (typeof document.addEventListener !== "function" || typeof window.matchMedia !== "function") return;
+  const botao = document.getElementById("course-menu-btn");
+  const fundo = document.getElementById("course-menu-fundo");
+  const nav = document.getElementById("course-nav");
+  if (!botao) return;
+  const abrir = (sim) => {
+    document.body.classList.toggle("course-menu-aberto", sim);
+    botao.setAttribute("aria-expanded", String(sim));
+    botao.setAttribute("aria-label", sim ? "Fechar as seções do curso" : "Ver as seções do curso");
+    if (sim) {
+      const ativa = nav && nav.querySelector("a.active");
+      if (ativa) ativa.scrollIntoView({ block: "nearest" });
+    }
+  };
+  botao.addEventListener("click", () => abrir(!document.body.classList.contains("course-menu-aberto")));
+  if (fundo) fundo.addEventListener("click", () => abrir(false));
+  if (nav) nav.addEventListener("click", (e) => { if (e.target.closest("a")) abrir(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") abrir(false); });
+  window.matchMedia("(max-width: 768px)").addEventListener("change", (m) => { if (!m.matches) abrir(false); });
+})();
 
 function escapeHtml(s) {
   if (s == null) return "";

@@ -12,7 +12,9 @@ import mapaSalaRecargaUrl from "../assets/mapas/laboratorio/sala-recarga.tmj?url
 import mapaBaiaReparosUrl from "../assets/mapas/laboratorio/baia-reparos.tmj?url";
 import { URLS_PROPS } from "../licao/props.js";
 import { FOLHAS_FIGURANTES } from "../licao/figurantes.js";
-import { carregarCheckpoint } from "../licao/checkpoint.js";
+import { carregarCheckpoint, conceitosSalvos } from "../licao/checkpoint.js";
+import { ponteUi } from "../licao/ponteUi.js";
+import { EVENTOS, eventos } from "../eventos.js";
 import mapaOficinaAto2Url from "../assets/mapas/laboratorio/oficina-ato2.tmj?url";
 
 // Carrega tudo o que as cenas jogáveis usam.
@@ -42,6 +44,30 @@ export default class PreloadScene extends Phaser.Scene {
     const parametros = new URLSearchParams(window.location.search);
     if (parametros.get("cena") === "oficina") this.scene.start(CENAS.oficina);
     else if (parametros.get("ato")) this.scene.start(CENAS.licao, { roteiro: `ato${parametros.get("ato")}` });
-    else carregarCheckpoint().then((ponto) => this.scene.start(CENAS.licao, ponto));
+    else carregarCheckpoint().then((ponto) => this.comecar(ponto));
+  }
+
+  // Quem já zerou a lição escolhe por onde rejogar: do começo ou direto num ato (quantas vezes quiser).
+  async comecar(ponto) {
+    if (!ponto.jaConcluida) {
+      this.scene.start(CENAS.licao, ponto);
+      return;
+    }
+    eventos.emit(EVENTOS.licaoPronta); // tira a tela de carregamento para mostrar a escolha
+    const atos = [
+      { roteiro: "ato1", rotulo: "Do começo · Ato 1: comandos e parâmetros" },
+      { roteiro: "ato2", rotulo: "Ato 2: abstração e sequência" },
+      { roteiro: "ato3", rotulo: "Ato 3: precisão e ambiguidade" },
+    ];
+    const continuar = ponto.roteiro !== "ato1" ? [{ roteiro: ponto.roteiro, rotulo: `Continuar de onde parei (${ponto.roteiro.replace("ato", "Ato ")})` }] : [];
+    const opcoes = [...continuar, ...atos];
+    const i = await ponteUi.escolha({
+      rotulo: "REJOGAR",
+      titulo: "Por onde você quer começar?",
+      texto: "Você já concluiu esta lição. Jogue tudo de novo ou escolha um ato.",
+      opcoes: opcoes.map((o, k) => ({ rotulo: o.rotulo, secundaria: k > 0 })),
+    });
+    const roteiro = opcoes[i].roteiro;
+    this.scene.start(CENAS.licao, { roteiro, conceitos: conceitosSalvos(roteiro) });
   }
 }

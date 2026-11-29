@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getMissoes, iniciarMissao } from "../../lib/api.js";
+import { Check, Lock, Play, RotateCcw } from "lucide-react";
 
 // Card principal da home: trilha de missões. Nós ligados por uma linha que "acende" conforme o aluno conclui;
 // o nó selecionado mostra título, resumo, recompensa e o botão. Progressão vem do servidor (/api/missoes):
@@ -68,7 +69,7 @@ export default function LessonCard({ exiting, goTo }) {
           </p>
           {erro === "login" && (
             <button type="button" className="trilha-cta" onClick={() => goTo("/login.html")}>
-              ▶ Entrar
+              <Play size="1em" aria-hidden="true" style={{ verticalAlign: "-0.125em" }} fill="currentColor" /> Entrar
             </button>
           )}
         </div>
@@ -99,10 +100,10 @@ export default function LessonCard({ exiting, goTo }) {
 
   let rotulo;
   if (emBreve) rotulo = "Em breve";
-  else if (!m.desbloqueada) rotulo = `🔒 Conclua a lição ${m.numero - 1}`;
-  else if (m.status === "NOT_STARTED") rotulo = "▶ Iniciar lição";
-  else if (m.status === "IN_PROGRESS") rotulo = "▶ Continuar";
-  else rotulo = "↻ Refazer lição";
+  else if (!m.desbloqueada) rotulo = <><Lock size="1em" aria-hidden="true" style={{ verticalAlign: "-0.125em" }} /> Conclua a lição {m.numero - 1}</>;
+  else if (m.status === "NOT_STARTED") rotulo = <><Play size="1em" aria-hidden="true" style={{ verticalAlign: "-0.125em" }} fill="currentColor" /> Iniciar lição</>;
+  else if (m.status === "IN_PROGRESS") rotulo = <><Play size="1em" aria-hidden="true" style={{ verticalAlign: "-0.125em" }} fill="currentColor" /> Continuar</>;
+  else rotulo = <><RotateCcw size="1em" aria-hidden="true" style={{ verticalAlign: "-0.125em" }} /> Refazer lição</>;
 
   async function handleAbrir() {
     if (!m.desbloqueada || abrindo) return;
@@ -162,7 +163,7 @@ export default function LessonCard({ exiting, goTo }) {
             {emBreve ? (
               <span className="trilha-pct">Novidades a caminho</span>
             ) : m.status === "COMPLETED" ? (
-              <span className="trilha-concluida">✓ Concluída · +{m.pontos} pts ganhos</span>
+              <span className="trilha-concluida"><Check size="1em" aria-hidden="true" style={{ verticalAlign: "-0.125em" }} strokeWidth={3} /> Concluída · +{m.pontos} pts ganhos</span>
             ) : (
               <>
                 <span className="trilha-pontos">{concluida ? "Refazendo" : `+${m.pontos} pts`}</span>

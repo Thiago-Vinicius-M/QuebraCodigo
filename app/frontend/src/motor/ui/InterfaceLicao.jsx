@@ -5,7 +5,10 @@ import Dialogo from "./Dialogo.jsx";
 import Terminal from "./Terminal.jsx";
 import MenuPausa from "./MenuPausa.jsx";
 import { useEvento } from "./useEvento.js";
+import { Pointer } from "lucide-react";
 import "./licao.css";
+import "./licao-retrato.css";
+import { emRetrato } from "../sistemas/telaRetrato.js";
 
 // Acompanha o retângulo do canvas na página (o Phaser usa Scale.FIT, com faixas nas bordas). A interface usa a
 // unidade --u = 1 px lógico do jogo, então tudo escala junto com o canvas.
@@ -39,11 +42,20 @@ export default function InterfaceLicao({ jogo }) {
   const [conceito, setConceito] = useState(null);
   const [fim, setFim] = useState(null);
   const [pausado, setPausado] = useState(false);
+  const [escolha, setEscolha] = useState(null);
+  const [aviso, setAviso] = useState(null);
   const avancarFala = useRef(null);
 
   useEvento(UI.titulo, setTitulo);
   useEvento(UI.conceito, setConceito);
   useEvento(UI.fim, setFim);
+  useEvento(UI.escolha, setEscolha);
+  useEvento(UI.aviso, setAviso);
+
+  const escolher = (i) => {
+    setEscolha(null);
+    eventos.emit(UI.escolhaOk, i);
+  };
 
   const fecharTitulo = () => {
     setTitulo(null);
@@ -82,7 +94,11 @@ export default function InterfaceLicao({ jogo }) {
   }, [conceito, titulo, pausado]);
 
   if (!ret) return null;
-  const estilo = { left: ret.left, top: ret.top, width: ret.width, height: ret.height, "--u": `${ret.width / LARGURA_TELA}px` };
+  // Celular em pé: a interface cobre a tela toda (painel embaixo do jogo) e usa uma unidade fixa de celular
+  // (--u = 1,6px: texto do diálogo com 16px); --jogo-h é onde o jogo termina e o painel começa.
+  const estilo = emRetrato()
+    ? { left: 0, top: 0, width: "100vw", height: "100%", "--u": "1.6px", "--jogo-h": `${ret.top + ret.height}px` }
+    : { left: ret.left, top: ret.top, width: ret.width, height: ret.height, "--u": `${ret.width / LARGURA_TELA}px` };
 
   return (
     <div className="licao-ui" style={estilo}>
@@ -93,6 +109,36 @@ export default function InterfaceLicao({ jogo }) {
         <div className="licao-cartela" onClick={fecharTitulo}>
           <div className="licao-cartela-ato">{titulo.ato}</div>
           <div className="licao-cartela-nome">{titulo.nome}</div>
+        </div>
+      )}
+
+      {aviso && (
+        <div className="licao-aviso" role="status">
+          <Pointer className="licao-aviso-icone" size="1em" aria-hidden="true" />
+          {aviso}
+        </div>
+      )}
+
+      {escolha && (
+        <div className="licao-veu">
+          <div className="licao-cartao licao-cartao-escolha" role="dialog" aria-label={escolha.titulo}>
+            {escolha.rotulo && <div className="licao-cartao-rotulo">{escolha.rotulo}</div>}
+            <div className="licao-cartao-titulo">{escolha.titulo}</div>
+            {escolha.texto && <p>{escolha.texto}</p>}
+            <div className="licao-pausa-opcoes">
+              {escolha.opcoes.map((o, i) => (
+                <button
+                  key={o.rotulo}
+                  type="button"
+                  className={`licao-botao${o.secundaria ? " licao-botao-secundario" : ""}`}
+                  onClick={() => escolher(i)}
+                  autoFocus={i === 0}
+                >
+                  {o.rotulo}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

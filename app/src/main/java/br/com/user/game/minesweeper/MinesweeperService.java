@@ -100,7 +100,7 @@ public class MinesweeperService {
             cell.setRevealed(true);
             state.setGameOver(true);
             revealAllMines(data);
-            state.setMessage("💥 Game Over! Você pisou em uma mina!");
+            state.setMessage("Game Over! Você pisou em uma mina!");
             return state;
         }
 
@@ -152,7 +152,7 @@ public class MinesweeperService {
                 int c = i % data.config.cols();
                 floodReveal(data, r, c);
                 checkWin(data);
-                state.setMessage("💡 Dica usada!");
+                state.setMessage("Dica usada!");
                 return state;
             }
         }
@@ -251,7 +251,7 @@ public class MinesweeperService {
                     }
                 }
             }
-            state.setMessage("🎉 Você Venceu! Parabéns!");
+            state.setMessage("Você Venceu! Parabéns!");
         } else {
             state.setMessage("Minas restantes: " + (state.getTotalMines() - state.getFlagCount()));
         }

@@ -14,25 +14,32 @@ function atoDoPercentual(pct) {
   return "ato1";
 }
 
-/** Ato de onde continuar: { roteiro, conceitos }. Sem sessão ou offline, começa do ato 1. */
+/** Conceitos dos atos anteriores salvos no navegador para começar em `roteiro` (vazio se não houver). */
+export function conceitosSalvos(roteiro) {
+  if (roteiro === "ato1") return [];
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_CONCEITOS) || "null");
+    if (salvo?.roteiro === roteiro && Array.isArray(salvo.conceitos)) return salvo.conceitos;
+  } catch {
+    // localStorage indisponível ou corrompido: segue sem o resumo dos atos anteriores
+  }
+  return [];
+}
+
+/**
+ * Ato de onde continuar: { roteiro, conceitos, jaConcluida }. Sem sessão ou offline, começa do ato 1.
+ * jaConcluida = o aluno já zerou a lição alguma vez: ele pode escolher qualquer ato para rejogar.
+ */
 export async function carregarCheckpoint() {
   try {
     const r = await fetch("/api/missoes", { credentials: "same-origin" });
-    if (!r.ok) return { roteiro: "ato1", conceitos: [] };
+    if (!r.ok) return { roteiro: "ato1", conceitos: [], jaConcluida: false };
     const missao = (await r.json()).missoes?.find((m) => m.numero === MISSAO);
     const roteiro = missao && missao.status !== "COMPLETED" ? atoDoPercentual(missao.percentual) : "ato1";
-    let conceitos = [];
-    if (roteiro !== "ato1") {
-      try {
-        const salvo = JSON.parse(localStorage.getItem(CHAVE_CONCEITOS) || "null");
-        if (salvo?.roteiro === roteiro && Array.isArray(salvo.conceitos)) conceitos = salvo.conceitos;
-      } catch {
-        // localStorage indisponível ou corrompido: segue sem o resumo dos atos anteriores
-      }
-    }
-    return { roteiro, conceitos };
+    const jaConcluida = !!missao && (missao.status === "COMPLETED" || (missao.conclusoes ?? 0) > 0);
+    return { roteiro, conceitos: conceitosSalvos(roteiro), jaConcluida };
   } catch {
-    return { roteiro: "ato1", conceitos: [] };
+    return { roteiro: "ato1", conceitos: [], jaConcluida: false };
   }
 }
 

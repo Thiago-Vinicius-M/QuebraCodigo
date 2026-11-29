@@ -165,7 +165,7 @@ function Game2048() {
     const state = detectState(withTile, won);
     if (state === 'won' && !won) {
       setWon(true);
-      setMsg({ type: 'won', title: 'Você Venceu! 🎉', text: `Parabéns! Pontuação: ${newScore}` });
+      setMsg({ type: 'won', title: 'Você Venceu!', text: `Parabéns! Pontuação: ${newScore}` });
       window.Achievements && Achievements.reward(250, 10, '2048: vitória!');
     } else if (state === 'over') {
       // Partida perdida também rende pontos, proporcionais à pontuação (1 pt a cada 100, até 100)
@@ -182,6 +182,35 @@ function Game2048() {
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
+  }, [handleMove]);
+
+  // Celular: deslizar o dedo no tabuleiro move as peças (o tabuleiro não rola a página).
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return undefined;
+    const MIN = 24; // px mínimos para contar como deslize
+    let x0 = null, y0 = null;
+    const inicio = e => {
+      if (e.touches.length !== 1) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    };
+    const mover = e => { if (x0 !== null) e.preventDefault(); };
+    const fim = e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < MIN) return;
+      if (Math.abs(dx) > Math.abs(dy)) handleMove(dx > 0 ? 'right' : 'left');
+      else handleMove(dy > 0 ? 'down' : 'up');
+    };
+    el.addEventListener('touchstart', inicio, { passive: true });
+    el.addEventListener('touchmove', mover, { passive: false });
+    el.addEventListener('touchend', fim);
+    return () => {
+      el.removeEventListener('touchstart', inicio);
+      el.removeEventListener('touchmove', mover);
+      el.removeEventListener('touchend', fim);
+    };
   }, [handleMove]);
 
   const restart = () => {
@@ -225,8 +254,8 @@ function Game2048() {
             <div className="score-label">Melhor</div>
             <div className="score-value">{bestScore}</div>
           </div>
-          <button className="btn" onClick={undo} disabled={!prevState}>↶ Desfazer</button>
-          <button className="btn" onClick={restart}>⟳ Reiniciar</button>
+          <button className="btn" onClick={undo} disabled={!prevState}><QCIcone.Icone nome="undo-2" /> Desfazer</button>
+          <button className="btn" onClick={restart}><QCIcone.Icone nome="rotate-cw" /> Reiniciar</button>
         </div>
       </header>
 
@@ -259,7 +288,7 @@ function Game2048() {
       </div>
 
       <div className="instructions">
-        <p>Use as setas <span className="key-hint">↑</span> <span className="key-hint">↓</span> <span className="key-hint">←</span> <span className="key-hint">→</span> para mover</p>
+        <p>Use as setas <span className="key-hint" aria-label="cima"><QCIcone.Icone nome="arrow-up" /></span> <span className="key-hint" aria-label="baixo"><QCIcone.Icone nome="arrow-down" /></span> <span className="key-hint" aria-label="esquerda"><QCIcone.Icone nome="arrow-left" /></span> <span className="key-hint" aria-label="direita"><QCIcone.Icone nome="arrow-right" /></span> para mover (no celular, deslize o dedo no tabuleiro)</p>
         <p>Quando você pressiona uma seta, <strong>TODAS as peças</strong> se movem naquela direção!</p>
         <p>Junte números iguais para somar e chegar em <strong>2048</strong>!</p>
       </div>

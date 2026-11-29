@@ -5,6 +5,8 @@ import { UI, eventos } from "../eventos.js";
 //   titulo   { ato, nome }
 //   fala     { quem: "byte" | "lito" | "narracao" | outro, nome, texto, retrato?: { folha, quadro } }
 //   conceito { titulo, texto }
+//   escolha  { titulo, texto?, opcoes: [{ rotulo, secundaria? }] } → resolve com o índice escolhido
+//   aviso    texto | null
 //   terminal { titulo, pecas: [{ id, rotulo, parametro?: { tipo: "numero", min, max } | { tipo: "opcao", opcoes } }],
 //              maxLinhas, programa?, dica?: { peca?, valor? }, mensagem? }
 //            → resolve com o programa: [{ peca, valor }]
@@ -26,6 +28,15 @@ export const ponteUi = {
   },
   fecharFala() {
     eventos.emit(UI.falaFechar);
+  },
+  // Pergunta com botões: resolve com o índice da opção escolhida.
+  escolha(dados) {
+    eventos.emit(UI.escolha, dados);
+    return aguardar(UI.escolhaOk);
+  },
+  // Aviso fixo no topo da tela (instrução do que fazer agora); null esconde.
+  aviso(texto) {
+    eventos.emit(UI.aviso, texto);
   },
   conceito(dados) {
     eventos.emit(UI.conceito, dados);

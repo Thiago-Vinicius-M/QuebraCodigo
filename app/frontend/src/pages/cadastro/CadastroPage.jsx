@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Calendar, Lock, Mail, User } from "lucide-react";
 import { register } from "../../lib/api.js";
 import { useExitNavigation } from "../../lib/useExitNavigation.js";
 import { formatBRDateDigits, isValidBirthDateStr, sanitizeBirthDigits } from "../../lib/birthDate.js";
@@ -140,7 +141,7 @@ export default function CadastroPage() {
         </div>
 
         <div className="input-wrapper icon-left slide-left delay-3">
-          <span className="icon">📅</span>
+          <Calendar className="icon" size="1em" aria-hidden="true" />
           <input
             type="text"
             inputMode="numeric"
@@ -156,7 +157,7 @@ export default function CadastroPage() {
         </div>
 
         <div className="input-wrapper icon-left slide-left delay-3">
-          <span className="icon">✉️</span>
+          <Mail className="icon" size="1em" aria-hidden="true" />
           <input
             type="email"
             placeholder="Email@exemplo.com"
@@ -166,7 +167,7 @@ export default function CadastroPage() {
         </div>
 
         <div className="input-wrapper icon-left slide-left delay-3">
-          <span className="icon">👤</span>
+          <User className="icon" size="1em" aria-hidden="true" />
           <input
             type="text"
             placeholder="Usuário"
@@ -178,7 +179,7 @@ export default function CadastroPage() {
         </div>
 
         <div className="input-wrapper icon-left slide-left delay-3">
-          <span className="icon">🔒</span>
+          <Lock className="icon" size="1em" aria-hidden="true" />
           <input
             type="password"
             placeholder="Senha"

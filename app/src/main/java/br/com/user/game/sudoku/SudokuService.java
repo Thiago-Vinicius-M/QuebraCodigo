@@ -220,7 +220,7 @@ public class SudokuService {
 
         if (!hasEmpty && !hasConflict) {
             state.setGameOver(true);
-            state.setMessage("Parabéns! Sudoku concluído! 🎉");
+            state.setMessage("Parabéns! Sudoku concluído!");
         } else if (hasConflict) {
             state.setMessage("Há conflitos no tabuleiro.");
         } else {

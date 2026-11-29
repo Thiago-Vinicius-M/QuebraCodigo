@@ -155,7 +155,7 @@
             renderStats();
             renderMissionTag();
             expEl.className = "vf-explain vf-ok";
-            expEl.textContent = "✔ " + (current.eOk || "Correto!");
+            expEl.replaceChildren(QCIcone.el("circle-check"), " " + (current.eOk || "Correto!"));
             if (missao && !missionDone) {
                 if (hits >= MISSION_GOAL) {
                     finishMission();
@@ -165,7 +165,7 @@
             }
         } else {
             expEl.className = "vf-explain vf-bad";
-            expEl.textContent = "✖ " + (current.eBad || current.eOk || "Resposta incorreta.");
+            expEl.replaceChildren(QCIcone.el("x"), " " + (current.eBad || current.eOk || "Resposta incorreta."));
         }
 
         btnNext.hidden = false;
@@ -185,7 +185,7 @@
         btnNext.hidden = true;
         renderMissionTag();
         const r = await missao.concluir();
-        let msg = "🎉 Lição concluída! Você acertou " + MISSION_GOAL + " afirmações.";
+        let msg = "Lição concluída! Você acertou " + MISSION_GOAL + " afirmações.";
         if (!r.ok) msg += " " + Achievements.rejectionMessage(r);
         else if (r.pontos > 0) msg += " +" + r.pontos + " pts no seu perfil.";
         else msg += " (Lição refeita: os pontos já tinham sido ganhos.)";

@@ -112,7 +112,7 @@ function Minesweeper() {
       setGrid(g);
       setGameOver(true);
       stopTimer();
-      setMsg({ icon: '💥', title: 'Game Over!', text: `Você pisou em uma mina! Tempo: ${timeElapsed}s` });
+      setMsg({ icon: 'bomb', title: 'Game Over!', text: `Você pisou em uma mina! Tempo: ${timeElapsed}s` });
       return;
     }
 
@@ -125,7 +125,7 @@ function Minesweeper() {
     if (totalRevealed === safeCells) {
       stopTimer();
       setGameWon(true);
-      setMsg({ icon: '🎉', title: 'Você Venceu!', text: `Parabéns! Tempo: ${timeElapsed}s` });
+      setMsg({ icon: 'trophy', title: 'Você Venceu!', text: `Parabéns! Tempo: ${timeElapsed}s` });
       const premio = { easy: 60, medium: 150, hard: 280 }[difficulty] || 60;
       window.Achievements && Achievements.reward(premio, 5, 'Minesweeper: vitória!');
     }
@@ -189,8 +189,8 @@ function Minesweeper() {
           ))}
           <button className="btn" onClick={() => init(difficulty)}>Reiniciar</button>
           <button className="btn" onClick={giveHint}>Dica</button>
-          <span>💣 {mines - flagCount}</span>
-          <span>⏱ {timeElapsed}s</span>
+          <span><QCIcone.Icone nome="bomb" /> {mines - flagCount}</span>
+          <span><QCIcone.Icone nome="timer" /> {timeElapsed}s</span>
         </div>
       </header>
 
@@ -225,7 +225,7 @@ function Minesweeper() {
 
         {msg && (
           <div className="game-message show">
-            <div className="message-icon">{msg.icon}</div>
+            <div className="message-icon"><QCIcone.Icone nome={msg.icon} /></div>
             <div className="message-title">{msg.title}</div>
             <div className="message-text">{msg.text}</div>
             <button className="btn-action" onClick={() => init(difficulty)}>Jogar Novamente</button>
@@ -235,7 +235,7 @@ function Minesweeper() {
 
       <div className="instructions">
         <p><strong>Clique esquerdo:</strong> Revelar célula</p>
-        <p><strong>Clique direito:</strong> Marcar/desmarcar bandeira 🚩</p>
+        <p><strong>Clique direito:</strong> Marcar/desmarcar bandeira <QCIcone.Icone nome="flag" /></p>
         <p><strong>Objetivo:</strong> Revelar todas as células sem minas!</p>
         <p><strong>Números:</strong> Mostram quantas minas estão ao redor</p>
       </div>
