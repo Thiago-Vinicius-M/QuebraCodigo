@@ -42,13 +42,13 @@ import static org.mockito.Mockito.when;
         UsuarioController.class, GamificationController.class, LeaderboardController.class,
         ProgressoController.class, CursoController.class, LicaoController.class,
         ExercicioController.class, JogoController.class, AuthController.class, LicaoInterativaController.class,
-        MissaoController.class
+        MissaoController.class, PainelAdminController.class, CatalogoCursoController.class
 })
 @Import({SessionAuth.class, UsuarioService.class, GamificationService.class, ExercicioService.class,
         AuthService.class, AuthSessionService.class, RoteiroService.class, ProgressoService.class,
         LicaoInterativaService.class, ExercicioAdminService.class,
         br.com.user.service.PontosService.class, br.com.user.service.CursoPontosService.class,
-        br.com.user.service.MissaoService.class})
+        br.com.user.service.MissaoService.class, br.com.user.service.PainelCursosService.class})
 abstract class ApiTestSupport {
 
     /** Ids únicos entre testes: o controle de intervalo de prêmios vive no serviço (singleton do contexto). */
@@ -65,6 +65,8 @@ abstract class ApiTestSupport {
     @MockBean protected JavaMailSender mailSender;
     @MockBean protected PontoRegistroRepo pontoRegistros;
     @MockBean protected MissaoProgressoRepo missaoProgressos;
+    @MockBean protected CatalogoCursoRepo catalogoCursos;
+    @MockBean protected CursoVideoRepo cursoVideos;
 
     /** Usuários criados no teste, para simular as escritas atômicas do UsuarioRepo. */
     private final Map<Long, Usuario> registrados = new HashMap<>();

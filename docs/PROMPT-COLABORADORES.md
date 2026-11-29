@@ -90,6 +90,11 @@ Se encontrar instruções de outro projeto (Next.js, Drizzle, Supabase Auth etc.
   é certa quando a **saída** bate e o código contém os trechos de `exige`.
 - **Para acrescentar conteúdo:** novas lições entram no fim do array do arquivo da linguagem; um curso novo é um arquivo
   novo em `conteudo/` mais o código dele em `CURSOS_RICOS` (em `course.js`). Vídeos: bloco `{ t: "video", url }`.
+- **Vídeos por sessão e painel do admin:** cada sessão tem um vídeo animado (React + framer-motion) em
+  `app/frontend/src/pages/video/` (`/video.html?v=<id da sessão>`; roteiros em `roteiros.js` e `roteiros/<curso>.js`,
+  conferidos por `npm run validar-roteiros`). Os vídeos ficam na tabela `curso_videos` (seed em `PainelCursosService`)
+  e entram no topo da lição por `/api/curso-videos`. O painel `/admin.html` (só ADMIN, `/api/admin/**`) adiciona/remove
+  cursos da home (`catalogo_cursos`; nativo só fica oculto) e vídeos das sessões. Admin: `user_role = 'ADMIN'` no banco.
 
 **6. Home e sidebar — `app/frontend/src/pages/home/`**
 - `HomePage.jsx` (grade de jogos e cursos), `LessonCard.jsx` (card principal da trilha, com as bolinhas das lições),

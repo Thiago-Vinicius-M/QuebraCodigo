@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { logout, me } from "../../lib/api.js";
+import { getCatalogoCursos, logout, me } from "../../lib/api.js";
 import { useExitNavigation } from "../../lib/useExitNavigation.js";
 import { loadSettings, saveSettings, SETTINGS_DEFAULTS } from "../../lib/settings.js";
 import Sidebar from "./Sidebar.jsx";
@@ -46,8 +46,22 @@ export default function HomePage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState(loadSettings);
 
+  const [courses, setCourses] = useState(COURSES);
+
   useEffect(() => {
     me().then((data) => setUsername(data?.username || "Visitante"));
+  }, []);
+
+  // Cursos editáveis no painel do admin; sem back-end (ou lista vazia) fica a lista fixa acima
+  useEffect(() => {
+    getCatalogoCursos().then((lista) => {
+      if (!Array.isArray(lista) || !lista.length) return;
+      setCourses(lista.map((c) => {
+        const href = `/courses/course.html?curso=${encodeURIComponent(c.codigo)}`;
+        const fixo = COURSES.find((f) => f.href === href);
+        return { href, img: c.imagem || "/img/home/logoQuebraCodigo.png", label: c.titulo, imgStyle: fixo?.imgStyle };
+      }));
+    });
   }, []);
 
   useEffect(() => {
@@ -140,7 +154,7 @@ export default function HomePage() {
             <h2 className="zoom-blur delay-2">Cursos</h2>
 
             <div className="cards-grid">
-              {COURSES.map((course, i) => (
+              {courses.map((course, i) => (
                 <a
                   key={course.href}
                   className={`card-button course-zoom${exiting ? " fade-out" : ""}`}

@@ -33,6 +33,9 @@ export default defineConfig({
         "reset-password": resolve(__dirname, "reset-password.html"),
         // Lição 1 (história do Lito e do Byte): sai em static/motor/index.html
         motor: resolve(__dirname, "motor/index.html"),
+        // Painel do admin (cursos da home e vídeos) e player dos vídeos animados das lições
+        admin: resolve(__dirname, "admin.html"),
+        video: resolve(__dirname, "video.html"),
       },
     },
   },

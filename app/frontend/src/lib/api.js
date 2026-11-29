@@ -67,6 +67,16 @@ export async function me() {
   }
 }
 
+// Cards de cursos da home (editáveis no painel do admin). Falha devolve null e a home usa a lista fixa.
+export async function getCatalogoCursos() {
+  try {
+    const res = await fetch("/api/catalogo-cursos", { credentials: "same-origin" });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 // Falha de rede não impede sair da tela: a navegação para o login acontece de qualquer forma.
 export async function logout() {
   try {

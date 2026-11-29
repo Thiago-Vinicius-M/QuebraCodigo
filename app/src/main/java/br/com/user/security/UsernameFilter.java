@@ -35,7 +35,8 @@ public class UsernameFilter extends OncePerRequestFilter {
             "/auth/login",
             "/auth/register",
             "/auth/forgot-password",
-            "/auth/reset-password"
+            "/auth/reset-password",
+            "/api/catalogo-cursos" // cards de cursos da home (sem dados de usuário), visitante também vê
     ));
 
     private boolean isPublic(String uri) {

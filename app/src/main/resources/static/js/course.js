@@ -31,8 +31,30 @@ function videoHtml(url, titulo) {
   let midia;
   if (yt) midia = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${t}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
   else if (vm) midia = `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="${t}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  // Vídeo animado do próprio Quebra Código (página React /video.html, framer-motion)
+  else if (/^\/video\.html\?v=[\w-]+$/.test(u)) midia = `<iframe src="${escapeHtml(u)}" title="${t}" allow="fullscreen" allowfullscreen loading="lazy"></iframe>`;
   else midia = `<video src="${escapeHtml(u)}" controls preload="metadata"></video>`;
   return `<figure class="rc-video"><div class="rc-video-frame">${midia}</div>${titulo ? `<figcaption>${t}</figcaption>` : ""}</figure>`;
+}
+
+/** Vídeos cadastrados no painel do admin (/api/curso-videos) entram logo abaixo do título da seção.
+ *  Sem API ou sem vídeos, a lição segue como antes. */
+async function anexarVideosDaSecao(codigo, secaoId) {
+  if (!codigo || secaoId == null) return;
+  let lista = [];
+  try {
+    const r = await fetch(`${API}/curso-videos?curso=${encodeURIComponent(codigo)}&secao=${encodeURIComponent(secaoId)}`);
+    if (r.ok) lista = await r.json();
+  } catch (_) { return; }
+  const area = document.getElementById("lesson-area");
+  // A lição pode ter mudado enquanto a resposta chegava
+  if (!Array.isArray(lista) || !lista.length || new URLSearchParams(location.search).get("licaoId") !== String(secaoId)) return;
+  area.querySelector(".rc-videos-secao")?.remove();
+  const box = document.createElement("section");
+  box.className = "rc-videos-secao";
+  box.innerHTML = lista.map((v) => videoHtml(v.url, v.titulo)).join("");
+  const ancora = area.querySelector(".rc-meta") || area.querySelector(".course-lesson-title");
+  if (ancora) ancora.after(box); else area.prepend(box);
 }
 
 /** Desenha os blocos de uma lição didática. Textos com HTML vêm do arquivo do próprio curso (confiável). */
@@ -1138,6 +1160,7 @@ async function loadAndShowLesson(lessonId, course, lessons, codigo, isFallback) 
   }
   const exercises = isFallback ? [] : await getExercises(lesson.id);
   renderLessonContent(lesson, exercises, codigo, isFallback);
+  anexarVideosDaSecao(codigo, lesson.id);
 
   // Ao trocar de lição, volta para o topo da página
   window.scrollTo({ top: 0, behavior: "smooth" });
