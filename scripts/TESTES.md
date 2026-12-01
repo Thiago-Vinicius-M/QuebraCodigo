@@ -18,10 +18,22 @@ são testes conferindo que o banco recusa dados inválidos.
 
 ## Testes no navegador para a apresentação (Playwright)
 
-Roteiro curto (7 testes, cerca de 20 s) em `tests/apresentacao/`, feito para as telas atuais.
-O navegador abre e clica sozinho, mais devagar que o normal para dar para acompanhar:
-home protegida → senha errada → cadastro → home com jogos e cursos → abre o 2048 → abre o curso de
-Python → sair. Precisa do servidor rodando em `http://localhost:8150`.
+Roteiro de 19 testes (cerca de 2 min) em `tests/apresentacao/`, feito para as telas atuais.
+O navegador abre e clica sozinho, mais devagar que o normal para dar para acompanhar.
+Precisa do servidor rodando em `http://localhost:8150`.
+
+| Grupo | O que testa |
+|---|---|
+| 1. Acesso e login | home e jogo sem login levam ao login; senha errada; usuário inexistente; login correto |
+| 2. Cadastro | cadastro completo; sem primeiro nome; data incompleta; máscara corrige 31/02; usuário repetido |
+| 3. Home | lista os jogos e os cursos |
+| 4. Jogo 2048 | responde às setas do teclado; reiniciar volta a duas peças e zero pontos |
+| 5. Lições | o card da trilha abre a lição 1 |
+| 6. Cursos | abre Python; menu lateral troca de seção; botão Próximo; troca de curso pela home |
+| 7. Sair | encerra a sessão e a home volta a pedir login |
+
+Cada teste é **independente**: dá para rodar qualquer um sozinho (no ▶ da interface do Playwright)
+ou todos juntos, em qualquer ordem. Os que precisam de login criam um usuário novo pela API antes de começar.
 
 ```powershell
 cd C:\QuebraCodigo\scripts
