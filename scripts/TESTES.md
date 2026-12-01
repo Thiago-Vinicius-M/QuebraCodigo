@@ -1,5 +1,23 @@
 # Testes Automatizados — QuebraCódigo
 
+## Testes unitários e de API (para a apresentação)
+
+Roda os 24 testes de JavaScript e os 240 do back-end (Java), mostra cada grupo ao vivo com ✔
+e o tempo (sem o log do Spring/Hibernate) e abre um relatório visual no navegador.
+Não precisa do servidor nem do banco rodando. Funciona de qualquer pasta:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\QuebraCodigo\scripts	estes.ps1
+```
+
+Opções: `-SoJava`, `-SoJs` e `-SemRelatorio`. O relatório fica em `app/target/relatorio-testes/index.html`
+e o log completo do Maven em `app/target/relatorio-testes/maven.log`.
+
+Linhas como `ERROR ... Check constraint violation: TESTE_LIMITE_PONTOS` no log completo são esperadas:
+são testes conferindo que o banco recusa dados inválidos.
+
+## Testes de ponta a ponta (Playwright)
+
 ## Pré-requisitos
 
 1. Servidor Spring Boot rodando em `http://localhost:8150`
