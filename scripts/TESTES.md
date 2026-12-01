@@ -7,7 +7,7 @@ e o tempo (sem o log do Spring/Hibernate) e abre um relatório visual no navegad
 Não precisa do servidor nem do banco rodando. Funciona de qualquer pasta:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File C:\QuebraCodigo\scripts	estes.ps1
+powershell -ExecutionPolicy Bypass -File C:\QuebraCodigo\scripts\testes.ps1
 ```
 
 Opções: `-SoJava`, `-SoJs` e `-SemRelatorio`. O relatório fica em `app/target/relatorio-testes/index.html`
