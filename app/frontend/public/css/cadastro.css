@@ -158,8 +158,11 @@ body {
     background: rgba(186, 186, 186, 0.25);
     border: none;
     border-radius: 24px;
-    padding: clamp(10px, 1.6vh, 12px) 24px;
-    font-size: clamp(16px, 2.6vw, 20px);
+    /* menor e centralizado (antes ocupava a largura toda do formulário) */
+    align-self: center;
+    width: min(240px, 100%);
+    padding: clamp(7px, 1.2vh, 10px) 24px;
+    font-size: clamp(15px, 1.5vw, 17px);
     font-weight: 700;
     color: white;
     cursor: pointer;
