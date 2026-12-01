@@ -1060,3 +1060,20 @@ html.glass-off .lesson-area .course-section {
     * { -webkit-tap-highlight-color: transparent; }
     :focus:not(:focus-visible) { outline: none; }
 }
+
+/* ============== Zoom das Configurações ==============
+   O zoom do <html> (script em courses/course.html) também multiplica o 100svh/100dvh: com 110%
+   a página ficava 10% mais alta que a janela e a sidebar cortava o fim da lista e o botão Home.
+   Dividir pelo zoom devolve a altura real da janela. */
+body,
+.course-page {
+  height: calc(100svh / var(--ui-zoom, 1));
+  height: calc(100dvh / var(--ui-zoom, 1));
+}
+
+@media (max-width: 900px) {
+  .course-sidebar {
+    max-height: calc(40svh / var(--ui-zoom, 1));
+    max-height: calc(40dvh / var(--ui-zoom, 1));
+  }
+}

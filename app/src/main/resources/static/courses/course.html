@@ -6,7 +6,7 @@
     <title>Curso - Quebra Código</title>
     <link rel="icon" type="image/png" href="../img/home/logoQuebraCodigo.png">
     <link rel="shortcut icon" type="image/png" href="../img/home/logoQuebraCodigo.png">
-    <link rel="stylesheet" href="../css/course.css">
+    <link rel="stylesheet" href="../css/course.css?v=2026-12-01">
     <script>
         // Aplica o tema/preferências salvos na home antes do render para evitar "flash"
         (function () {
@@ -20,6 +20,8 @@
                 if (s.animations === false) cls.add("animations-off");
                 if (s.zoom && Number(s.zoom) !== 100) {
                     document.documentElement.style.zoom = (Number(s.zoom) / 100).toString();
+                    // As alturas em svh/dvh crescem junto com o zoom; course.css divide por --ui-zoom
+                    document.documentElement.style.setProperty("--ui-zoom", (Number(s.zoom) / 100).toString());
                 }
             } catch (_) {}
         })();
