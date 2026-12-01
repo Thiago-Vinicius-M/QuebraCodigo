@@ -73,9 +73,6 @@ export default function LoginPage() {
           </label>
 
           <div className="actions-row fade-in delay-2">
-            <nav className="action-list" aria-label="Ações rápidas">
-              <img src="/img/login/Google Logo 1.png" alt="Ação 1" />
-            </nav>
             <a href="/forgot-password.html" className="forgot-btn slide-left">
               Esqueci minha senha
             </a>

@@ -683,13 +683,22 @@ body.glass-off .welcome-section {
 }
 body.compact-cards .cards-grid { gap: 8px; }
 body.compact-cards .card-button { padding: 8px; }
-body.compact-cards .card-button img { width: 94px; height: 94px; }
+/* Compacto = cards menores. Antes forçava 94x94 e, com o limite de altura das telas baixas, o ícone ficava
+   achatado (94x54) e o card crescia em vez de diminuir. */
+body.compact-cards .card-button img,
+body.compact-cards .course-zoom img { width: auto; height: 40px; max-height: 40px; }
+body.compact-cards .card-button p { font-size: clamp(11px, 1.1vw, 14px); }
 body.hide-lesson .welcome-section { display: none; }
+/* Animações desligadas: encurta em vez de cancelar. Os elementos de entrada começam com
+   opacity: 0 e só aparecem no fim da animação (forwards); com "animation: none" a home inteira sumia. */
 body.animations-off *,
 body.animations-off *::before,
 body.animations-off *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
 }
 
 /* ===== Responsividade ===== */
@@ -1418,7 +1427,10 @@ body {
 .fileira-seta:disabled { opacity: 0.25; cursor: default; }
 
 @media (min-width: 769px) {
+    /* setas e cards andam juntos: a fileira inteira fica centralizada na sobra de altura */
+    .fileira { justify-content: center; }
     .fileira > .cards-grid {
+        flex: 0 0 auto;
         --gap-cursos: clamp(6px, 1vw, 14px);
         gap: var(--gap-cursos);
         grid-template-columns: none;
@@ -1455,7 +1467,8 @@ body {
    que a tela e cortava os cursos e o botão Sair. Dividir pelo zoom devolve a altura real da janela. */
 @media (min-width: 769px) {
     html body { height: calc(100svh / var(--ui-zoom, 1)); min-height: 0; box-sizing: border-box; }
-    html body #root { height: 100%; min-height: 0; }
+    /* width: sem ela o #root encolhia para a largura do conteúdo (ex.: sem o card de lição os cards ficavam estreitos) */
+    html body #root { height: 100%; min-height: 0; width: 100%; }
     .sidebar { height: calc(100svh / var(--ui-zoom, 1)); }
 
     /* Rede de segurança: se mesmo assim não couber (zoom alto ou janela muito baixa), a área

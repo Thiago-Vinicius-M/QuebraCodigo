@@ -72,7 +72,7 @@ Se encontrar instruções de outro projeto (Next.js, Drizzle, Supabase Auth etc.
   no início do `<body>` e chame `LicaoCarregando.pronto()` quando a lição estiver na tela.
 
 **4. Jogos — `static/games/<jogo>/`**
-- 2048, memória, sudoku, connect4, campo minado, flow free, verdadeiro/falso e o assistente de IA (`ia.html`).
+- 2048, memória, sudoku, connect4, campo minado, flow free e verdadeiro/falso.
   Alguns têm regras validadas no back-end (`app/src/main/java/br/com/user/game/`).
 - Pontos dos jogos: `static/games/js/achievements.js` (`Achievements.award/reward`) → `POST /api/gamification/award`.
   O servidor decide quanto credita (há teto); o front só mostra o que o servidor confirmou.
@@ -98,7 +98,7 @@ Se encontrar instruções de outro projeto (Next.js, Drizzle, Supabase Auth etc.
 
 **6. Home e sidebar — `app/frontend/src/pages/home/`**
 - `HomePage.jsx` (grade de jogos e cursos), `LessonCard.jsx` (card principal da trilha, com as bolinhas das lições),
-  `Sidebar.jsx` (editar perfil, home, configurações, assistente de IA, tema claro/escuro, sair), `ProfileModal.jsx`,
+  `Sidebar.jsx` (editar perfil, home, configurações, tema claro/escuro, sair), `ProfileModal.jsx`,
   `SettingsModal.jsx`.
 - Preferências do usuário em `localStorage` `qc:settings:v1` (`lib/settings.js`); o tema escuro põe a classe
   `theme-contrast` no `body`.

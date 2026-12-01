@@ -76,7 +76,6 @@ export default function Sidebar({
         <Item icone="/img/home/editarPerfilLogo.svg" alt="" rotulo="Editar perfil" onClick={fechando(fechar, onProfileClick)} />
         <Item icone="/img/home/homeLogo.svg" alt="" rotulo="Home" className="is-ativo" onClick={fechar} />
         <Item icone="/img/home/settingsLogo.svg" alt="" rotulo="Configuração" onClick={fechando(fechar, onSettingsClick)} />
-        <Item icone="/img/home/logoIA.svg" alt="" rotulo="Assistente interativo" href="/games/ia.html" externo onClick={fechar} />
         <Item icone={themeIconSrc} alt="" rotulo={themeLabel} onClick={onThemeToggle} />
         <Item icone="/img/home/sairLogo.svg" alt="" rotulo="Sair" href="/login.html" onClick={fechando(fechar, onSair)} className="side-sair" />
       </aside>

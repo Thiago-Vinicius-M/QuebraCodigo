@@ -140,7 +140,7 @@ body {
 }
 
 /* -----------------------------
-   SOCIAL LOGIN
+   AÇÕES (mensagem de erro + botão Criar conta)
 ------------------------------ */
 .social-section {
     text-align: center;
@@ -150,21 +150,6 @@ body {
     gap: clamp(8px, 1.5vh, 16px);
 }
 
-.social-section p {
-    font-size: clamp(15px, 2.6vw, 20px);
-    font-weight: 700;
-}
-
-.social-icons {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-}
-
-.social-icons img {
-    width: clamp(32px, 6vw, 40px);
-    height: clamp(32px, 6vw, 40px);
-}
 
 /* -----------------------------
    BUTTON
@@ -228,7 +213,7 @@ body {
 /* -----------------------------
    CELULAR (<= 768px): só tamanhos; o desktop não muda.
    Campos com 52px de altura e fonte 16px (sem zoom automático no iOS),
-   botão "Criar conta" largo e mais espaço entre Google e o botão.
+   botão "Criar conta" largo.
 ------------------------------ */
 @media (max-width: 768px) {
     .page-container { padding: calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); }
@@ -239,8 +224,6 @@ body {
     .input-wrapper { min-height: 52px; padding: 0 18px; }
     .input-wrapper input { font-size: 16px; min-height: 50px; }
     .social-section { margin-top: 10px; gap: 10px; }
-    .social-section p { font-size: 15px; }
-    .social-icons img { width: 40px; height: 40px; }
     .submit-button { min-height: 54px; margin-top: 10px; font-size: 17px; }
 }
 

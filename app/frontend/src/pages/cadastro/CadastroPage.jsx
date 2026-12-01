@@ -191,12 +191,6 @@ export default function CadastroPage() {
         </div>
 
         <div className="social-section fade-in delay-7">
-          <p>Continuar com</p>
-
-          <div className="social-icons zoom-blur delay-8">
-            <img src="/img/login/Google Logo 1.png" alt="Google" />
-          </div>
-
           {error && (
             <p id="cadastro-msg" style={{ color: "#e74c3c", marginTop: "0.5rem" }} role="alert">
               {error}

@@ -44,10 +44,10 @@ export default function SettingsModal({ open, settings, onClose, onSave, onReset
           <div className="settings-section">
             <h3>Aparência</h3>
             <label className="settings-field">
-              <span>Tema visual</span>
+              <span>Tema</span>
               <select value={draft.theme} onChange={(e) => update({ theme: e.target.value })}>
-                <option value="default">Padrão</option>
-                <option value="contrast">Alto contraste</option>
+                <option value="default">Claro (padrão)</option>
+                <option value="contrast">Escuro</option>
               </select>
             </label>
             <label className="settings-field">
@@ -93,30 +93,10 @@ export default function SettingsModal({ open, settings, onClose, onSave, onReset
             <label className="settings-toggle">
               <input
                 type="checkbox"
-                checked={draft.sound}
-                onChange={(e) => update({ sound: e.target.checked })}
-              />
-              <span>Efeitos sonoros (salvo para futuras telas)</span>
-            </label>
-            <label className="settings-toggle">
-              <input
-                type="checkbox"
                 checked={draft.showLesson}
                 onChange={(e) => update({ showLesson: e.target.checked })}
               />
               <span>Mostrar card de lição principal</span>
-            </label>
-          </div>
-
-          <div className="settings-section">
-            <h3>Sistema</h3>
-            <label className="settings-field">
-              <span>Idioma</span>
-              <select value={draft.language} onChange={(e) => update({ language: e.target.value })}>
-                <option value="pt-BR">Português (Brasil)</option>
-                <option value="en-US">English</option>
-                <option value="es-ES">Español</option>
-              </select>
             </label>
           </div>
 

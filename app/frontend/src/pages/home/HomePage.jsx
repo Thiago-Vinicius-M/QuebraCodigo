@@ -74,7 +74,6 @@ export default function HomePage() {
     document.body.classList.toggle("compact-cards", settings.compact);
     document.body.classList.toggle("animations-off", !settings.animations);
     document.body.classList.toggle("hide-lesson", !settings.showLesson);
-    document.documentElement.lang = settings.language;
   }, [settings]);
 
   const applyAndSaveSettings = useCallback((next) => {

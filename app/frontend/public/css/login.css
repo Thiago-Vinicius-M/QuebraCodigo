@@ -152,17 +152,7 @@ body {
 /* ============================
    AÇÕES
 ============================ */
-.action-list {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-}
-
 .forgot-btn {
-  position: absolute;
-  right: 0;
   width: auto;
   padding: 0 15px;
   height: 40px;
@@ -189,7 +179,7 @@ a.forgot-btn {
   max-width: 620px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end; /* "Esqueci minha senha" à direita da linha */
   position: relative;
   padding: 0 20px;
 }
@@ -281,11 +271,6 @@ a.forgot-btn {
     margin: 0;
     width: 100%;
     max-width: 300px;
-  }
-
-  .action-list {
-    width: 100%;
-    justify-content: center;
   }
 
   .login-actions {
