@@ -393,3 +393,16 @@
     * { -webkit-tap-highlight-color: transparent; }
     :focus:not(:focus-visible) { outline: none; }
 }
+
+/* Desktop (fora do modo retrato do celular): o terminal tem altura máxima e todos os blocos
+   eram flex: none, então com muitos comandos a lista crescia, passava por trás do EXECUTAR
+   e cortava o resto. A lista de comandos vira a parte que rola; peças e EXECUTAR ficam sempre visíveis. */
+body:not(.licao-modo-retrato) .licao-terminal > .licao-terminal-programa {
+  flex: 1 1 auto;
+  min-height: calc(var(--u) * 40);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(48, 248, 248, 0.5) transparent;
+}
+body:not(.licao-modo-retrato) .licao-terminal > .licao-executar { position: static; }

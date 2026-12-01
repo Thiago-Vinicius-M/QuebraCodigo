@@ -61,6 +61,15 @@ export default function Terminal() {
   useEffect(() => {
     linhaAtual.current?.scrollIntoView({ block: "center" });
   }, [estado?.linha, estado?.geradas]);
+  // Com a lista cheia (ela rola no desktop), o comando recém-acrescentado aparece no fim: rola até ele
+  const listaPrograma = useRef(null);
+  const totalLinhas = estado?.programa?.length ?? 0;
+  const ultimoTotal = useRef(totalLinhas);
+  useEffect(() => {
+    const lista = listaPrograma.current;
+    if (lista && totalLinhas > ultimoTotal.current) lista.scrollTop = lista.scrollHeight;
+    ultimoTotal.current = totalLinhas;
+  }, [totalLinhas]);
 
   if (!estado) return null;
   const { titulo, pecas, maxLinhas, programa, modo, linha, saidas, mensagem, dica, geradas } = estado;
@@ -122,7 +131,7 @@ export default function Terminal() {
         </div>
       )}
 
-      <div className="licao-terminal-programa" style={geradas ? { display: "none" } : undefined}>
+      <div className="licao-terminal-programa" ref={listaPrograma} style={geradas ? { display: "none" } : undefined}>
         {programa.length === 0 && <div className="licao-terminal-vazio">programa vazio</div>}
         {programa.map((l, i) => {
           const peca = pecaPorId[l.peca];
