@@ -16,7 +16,29 @@ e o log completo do Maven em `app/target/relatorio-testes/maven.log`.
 Linhas como `ERROR ... Check constraint violation: TESTE_LIMITE_PONTOS` no log completo são esperadas:
 são testes conferindo que o banco recusa dados inválidos.
 
-## Testes de ponta a ponta (Playwright)
+## Testes no navegador para a apresentação (Playwright)
+
+Roteiro curto (7 testes, cerca de 20 s) em `tests/apresentacao/`, feito para as telas atuais.
+O navegador abre e clica sozinho, mais devagar que o normal para dar para acompanhar:
+home protegida → senha errada → cadastro → home com jogos e cursos → abre o 2048 → abre o curso de
+Python → sair. Precisa do servidor rodando em `http://localhost:8150`.
+
+```powershell
+cd C:\QuebraCodigo\scripts
+npm run test:apresentacao
+```
+
+Com a interface visual do Playwright (lista de testes, linha do tempo e cada passo clicável):
+
+```powershell
+npm run test:apresentacao:ui
+```
+
+Atenção: a suíte antiga (`tests/auth`, `tests/navigation`, `tests/games`, `tests/regression`) foi escrita
+para as telas HTML de antes da migração para React e procura IDs que não existem mais
+(`#login-btn`, `#first-name`, `#criarConta-button`...). Ela precisa ser atualizada antes de usar.
+
+## Testes de ponta a ponta (Playwright, suíte antiga)
 
 ## Pré-requisitos
 

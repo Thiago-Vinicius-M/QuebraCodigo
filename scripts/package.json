@@ -10,7 +10,9 @@
     "test:auth":   "playwright test tests/auth/",
     "test:report": "playwright show-report playwright-report",
     "test:debug":  "playwright test --debug",
-    "test:games":  "playwright test tests/games/"
+    "test:games":  "playwright test tests/games/",
+    "test:apresentacao": "playwright test tests/apresentacao/ --project=chromium --headed --retries=0 --reporter=list",
+    "test:apresentacao:ui": "playwright test tests/apresentacao/ --project=chromium --ui"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1"
