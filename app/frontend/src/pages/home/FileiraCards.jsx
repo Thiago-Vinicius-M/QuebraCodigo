@@ -5,20 +5,22 @@ const LIMIAR_ARRASTE = 6; // px: abaixo disso é clique no card, acima é arrast
 
 /**
  * Fileira de cards (Jogos e Cursos da home) com rolagem lateral.
- * Desktop: setas acima da fileira (uma em cada ponta), rodinha do mouse rola para o lado
+ * Desktop: setas acima da fileira (uma em cada ponta, só quando há o que rolar), rodinha do mouse rola para o lado
  * e dá para clicar e arrastar em qualquer ponto. Celular: o dedo arrasta (setas escondidas no CSS).
  */
 export default function FileiraCards({ children, quantidade, rotulo }) {
   const ref = useRef(null);
   const arraste = useRef(null);
-  const [setas, setSetas] = useState({ esquerda: false, direita: false });
+  const [setas, setSetas] = useState({ rolavel: false, esquerda: false, direita: false });
   const [arrastando, setArrastando] = useState(false);
 
   const atualizar = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const resto = el.scrollWidth - el.clientWidth - el.scrollLeft;
-    setSetas({ esquerda: el.scrollLeft > 2, direita: resto > 2 });
+    const rolavel = el.scrollWidth - el.clientWidth > 2;
+    setSetas((s) => (s.rolavel === rolavel && s.esquerda === el.scrollLeft > 2 && s.direita === resto > 2
+      ? s : { rolavel, esquerda: el.scrollLeft > 2, direita: resto > 2 }));
   }, []);
 
   useEffect(() => {
@@ -77,7 +79,11 @@ export default function FileiraCards({ children, quantidade, rotulo }) {
     el.addEventListener("pointercancel", aoSoltar);
     el.addEventListener("dragstart", semArrasteNativo);
     window.addEventListener("resize", atualizar);
+    // Zoom e modo compacto mudam a largura sem redimensionar a janela
+    const observador = typeof ResizeObserver !== "undefined" ? new ResizeObserver(atualizar) : null;
+    observador?.observe(el);
     return () => {
+      observador?.disconnect();
       el.removeEventListener("wheel", naRodinha);
       el.removeEventListener("scroll", atualizar);
       el.removeEventListener("pointerdown", aoApertar);
@@ -99,6 +105,8 @@ export default function FileiraCards({ children, quantidade, rotulo }) {
 
   return (
     <div className="fileira">
+      {/* Setas só quando há itens escondidos (ex.: Jogos com 6 cabe inteiro e não mostra nada) */}
+      {setas.rolavel && (
       <div className="fileira-setas">
         <button type="button" className="fileira-seta" disabled={!setas.esquerda} onClick={() => rolar(-1)}
           aria-label={`Ver ${rotulo} anteriores`}>
@@ -109,6 +117,7 @@ export default function FileiraCards({ children, quantidade, rotulo }) {
           <img src={SETA} alt="" draggable="false" />
         </button>
       </div>
+      )}
       <div className={`cards-grid${arrastando ? " arrastando" : ""}`} ref={ref}>{children}</div>
     </div>
   );

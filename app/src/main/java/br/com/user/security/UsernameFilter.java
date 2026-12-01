@@ -20,10 +20,9 @@ import java.util.Set;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class UsernameFilter extends OncePerRequestFilter {
 
+    // "/", "/home" e "/index.html" (a home) NÃO são públicos: quem ainda não entrou vai primeiro para o login.
+    // Antes a home abria como "Visitante" e só pedia login ao clicar num jogo, lição ou curso.
     private static final Set<String> PUBLIC_PATHS = new HashSet<>(List.of(
-            "/",
-            "/home",
-            "/index.html",
             "/login",
             "/login.html",
             "/cadastro.html",

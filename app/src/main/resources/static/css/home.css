@@ -688,6 +688,21 @@ body.compact-cards .card-button { padding: 8px; }
 body.compact-cards .card-button img,
 body.compact-cards .course-zoom img { width: auto; height: 40px; max-height: 40px; }
 body.compact-cards .card-button p { font-size: clamp(11px, 1.1vw, 14px); }
+/* Compacto sem o card de vidro: só o logo e o nome (vale também com tema escuro e vidro desligado) */
+body.compact-cards .cards-grid .card-button,
+body.compact-cards .cards-grid .card-button:hover,
+body.compact-cards .cards-grid .card-button:active {
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+body.compact-cards .cards-grid .card-button::before { display: none; }
+body.compact-cards .cards-grid .card-button:hover { transform: none; }
+body.compact-cards .cards-grid .card-button img { transition: transform 0.25s ease; }
+body.compact-cards .cards-grid .card-button:hover img { transform: scale(1.12); }
+body.compact-cards .cards-grid .card-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body.hide-lesson .welcome-section { display: none; }
 /* Animações desligadas: encurta em vez de cancelar. Os elementos de entrada começam com
    opacity: 0 e só aparecem no fim da animação (forwards); com "animation: none" a home inteira sumia. */
