@@ -1373,3 +1373,93 @@ body {
     * { -webkit-tap-highlight-color: transparent; }
     :focus:not(:focus-visible) { outline: none; }
 }
+
+/* ===== Jogos e Cursos: uma fileira só, com rolagem lateral (FileiraCards.jsx) =====
+   Os cursos vêm do painel do admin e podem passar de 6. Com repeat(6) o 7º quebrava
+   a linha e, com o scroll vertical travado, ficava cortado. No desktop cada coluna tem
+   1/6 da largura (os 6 primeiros ficam iguais a antes) e os demais seguem para o lado:
+   setas acima da fileira, rodinha do mouse e clicar-e-arrastar levam até eles. */
+.fileira {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.fileira-setas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 18px;
+    margin: -6px 4px 0;   /* ocupa a sobra embaixo do título, sem roubar altura dos cards */
+    flex: none;
+}
+
+.fileira-seta {
+    display: flex;
+    align-items: center;
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+}
+.fileira-seta img {
+    display: block;
+    width: 32px;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.fileira-seta.direita img { transform: scaleX(-1); }
+.fileira-seta:hover:not(:disabled) { transform: scale(1.15); }
+.fileira-seta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.fileira-seta:disabled { opacity: 0.25; cursor: default; }
+
+@media (min-width: 769px) {
+    .fileira > .cards-grid {
+        --gap-cursos: clamp(6px, 1vw, 14px);
+        gap: var(--gap-cursos);
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - 5 * var(--gap-cursos)) / 6);
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        padding-block: 3px;
+        cursor: grab;
+        user-select: none;
+    }
+    .fileira > .cards-grid::-webkit-scrollbar { display: none; }
+    .fileira > .cards-grid > .card-button { scroll-snap-align: start; }
+    .fileira > .cards-grid img { -webkit-user-drag: none; }
+    .fileira > .cards-grid.arrastando { cursor: grabbing; scroll-snap-type: none; }
+    .fileira > .cards-grid.arrastando > .card-button { cursor: grabbing; }
+}
+
+@media (max-width: 768px) {
+    .fileira-setas { display: none; }
+}
+
+/* Telas baixas: título de Jogos/Cursos mais justo para a faixa das setas caber */
+@media (min-width: 769px) and (max-height: 700px) {
+    .cards-section h2,
+    .content > h2 { line-height: 1.1; margin-bottom: 2px; }
+}
+
+/* ===== Zoom das Configurações =====
+   O zoom do body (HomePage.jsx) também multiplica o 100svh: com 110% a página ficava 10% mais alta
+   que a tela e cortava os cursos e o botão Sair. Dividir pelo zoom devolve a altura real da janela. */
+@media (min-width: 769px) {
+    html body { height: calc(100svh / var(--ui-zoom, 1)); min-height: 0; box-sizing: border-box; }
+    html body #root { height: 100%; min-height: 0; }
+    .sidebar { height: calc(100svh / var(--ui-zoom, 1)); }
+
+    /* Rede de segurança: se mesmo assim não couber (zoom alto ou janela muito baixa), a área
+       principal rola na vertical em vez de cortar os cursos. Com zoom 100% numa tela comum não sobra nada. */
+    main.content { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+    main.content > * { flex-shrink: 0; }
+}

@@ -1,24 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Film, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { ArrowLeft, Film, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { LISTA_ROTEIROS } from "../video/roteiros.js";
+import { api } from "./adminApi.js";
+import EditarCurso from "./EditarCurso.jsx";
 
-async function api(metodo, caminho, corpo) {
-  const res = await fetch(caminho, {
-    method: metodo,
-    credentials: "same-origin",
-    headers: corpo ? { "Content-Type": "application/json" } : undefined,
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
-  const texto = await res.text();
-  let dados = null;
-  try { dados = texto ? JSON.parse(texto) : null; } catch { dados = null; }
-  if (!res.ok) {
-    const e = new Error(dados?.error || `Erro ${res.status}`);
-    e.status = res.status;
-    throw e;
-  }
-  return dados;
-}
 
 /** Seções de um curso: nativo lê o arquivo de conteúdo estático; criado no painel lê as lições do banco. */
 async function carregarSecoes(curso) {
@@ -39,6 +24,7 @@ export default function AdminPage() {
   const [cursos, setCursos] = useState({ visiveis: [], ocultos: [] });
   const [selecionado, setSelecionado] = useState(null);
   const [criando, setCriando] = useState(false);
+  const [editando, setEditando] = useState(false);
   const [aviso, setAviso] = useState(null);
 
   const avisar = (texto, tipo = "ok") => {
@@ -107,14 +93,14 @@ export default function AdminPage() {
         <section className="adm-cartao adm-lista">
           <div className="adm-cartao-topo">
             <h2>Cursos na home</h2>
-            <button type="button" className="adm-botao" onClick={() => { setCriando(true); setSelecionado(null); }}>
+            <button type="button" className="adm-botao" onClick={() => { setCriando(true); setEditando(false); setSelecionado(null); }}>
               <Plus size={16} /> Novo curso
             </button>
           </div>
           <ul>
             {cursos.visiveis.map((c) => (
               <li key={c.codigo} className={selecionado?.codigo === c.codigo ? "ativo" : ""}>
-                <button type="button" className="adm-curso" onClick={() => { setSelecionado(c); setCriando(false); }}>
+                <button type="button" className="adm-curso" onClick={() => { setSelecionado(c); setCriando(false); setEditando(false); }}>
                   {c.imagem ? <img src={c.imagem} alt="" /> : <span className="adm-curso-sem-img">{c.titulo[0]}</span>}
                   <span>
                     <strong>{c.titulo}</strong>
@@ -158,7 +144,22 @@ export default function AdminPage() {
               }}
             />
           )}
-          {!criando && selecionado && <VideosDoCurso key={selecionado.codigo} curso={selecionado} avisar={avisar} />}
+          {!criando && selecionado && editando && (
+            <EditarCurso
+              key={`editar-${selecionado.codigo}`}
+              codigo={selecionado.codigo}
+              onCancelar={() => setEditando(false)}
+              onSalvo={async (c) => {
+                setEditando(false);
+                const dados = await recarregarCursos();
+                setSelecionado(dados.visiveis.find((x) => x.codigo === c.codigo) || null);
+                avisar(`Curso "${c.titulo}" atualizado.`);
+              }}
+            />
+          )}
+          {!criando && selecionado && !editando && (
+            <VideosDoCurso key={`${selecionado.codigo}-${selecionado.titulo}`} curso={selecionado} avisar={avisar} onEditar={() => setEditando(true)} />
+          )}
           {!criando && !selecionado && (
             <div className="adm-dica">
               <Film size={32} />
@@ -171,7 +172,7 @@ export default function AdminPage() {
   );
 }
 
-function VideosDoCurso({ curso, avisar }) {
+function VideosDoCurso({ curso, avisar, onEditar }) {
   const [secoes, setSecoes] = useState(null);
   const [videos, setVideos] = useState([]);
   const [erro, setErro] = useState("");
@@ -202,6 +203,7 @@ function VideosDoCurso({ curso, avisar }) {
     <>
       <div className="adm-cartao-topo">
         <h2>{curso.titulo}: sessões e vídeos</h2>
+        <button type="button" className="adm-botao fantasma" onClick={onEditar}><Pencil size={14} /> Editar curso</button>
         <a className="adm-link" href={`/courses/course.html?curso=${encodeURIComponent(curso.codigo)}`} target="_blank" rel="noreferrer">Abrir curso</a>
       </div>
       {erro && <p className="adm-erro">{erro}</p>}

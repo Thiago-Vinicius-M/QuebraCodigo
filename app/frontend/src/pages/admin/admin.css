@@ -90,3 +90,10 @@ textarea { resize: vertical; font-family: Consolas, monospace; font-size: 0.85re
 .adm-novo > .adm-acoes { margin-top: 14px; }
 
 .adm-centro { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; }
+
+/* Edição de curso */
+.adm-cartao-topo h2 { flex: 1; }
+.adm-secao-botoes { position: absolute; top: -8px; right: 8px; display: flex; gap: 4px; background: var(--adm-cartao); padding: 0 4px; }
+.adm-secao-botoes .adm-icone:disabled { opacity: 0.35; cursor: default; }
+.adm-nota { color: var(--adm-suave); font-size: 0.9rem; margin: 12px 0; }
+.adm-campos input:disabled { opacity: 0.6; }

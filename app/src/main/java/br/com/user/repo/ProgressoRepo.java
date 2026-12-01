@@ -27,4 +27,9 @@ public interface ProgressoRepo extends JpaRepository<Progresso, Long> {
             + "p.ultimoAcesso = :agora, p.updatedAt = :agora where p.id = :id and p.status <> :concluido")
     int concluirSeAberto(@Param("id") Long id, @Param("xp") int xp, @Param("agora") Instant agora,
                          @Param("concluido") ProgressStatus concluido);
+
+    /** Painel do admin: ao apagar uma sessão de curso, o progresso dos alunos nela vai junto. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from Progresso p where p.licao.id = :licaoId")
+    int apagarDaLicao(@Param("licaoId") Long licaoId);
 }

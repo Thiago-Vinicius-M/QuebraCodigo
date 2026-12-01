@@ -10,6 +10,7 @@ import br.com.user.service.RoteiroInvalidoException;
 import br.com.user.service.RoteiroService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -24,8 +25,13 @@ public class LicaoController {
     /** interativa=true: o conteúdo é um roteiro do motor (servido só por /api/licoes/{id}/interativa) e não vai em "conteudo". */
     public record LicaoDTO(Long id, Long cursoId, String titulo, String conteudo, Integer ordem, Long jogoId, Boolean interativa){}
 
+    // Leituras em transação: "conteudo" é @Lob, que no Postgres vira oid (large object), e o driver
+    // só lê large object dentro de transação; fora dela a resposta era 500.
+    @Transactional(readOnly = true)
     @GetMapping public List<LicaoDTO> list(){ return licoes.findAll().stream().map(this::toDTO).toList(); }
+    @Transactional(readOnly = true)
     @GetMapping("/{id}") public LicaoDTO get(@PathVariable Long id){ return toDTO(licoes.findById(id).orElseThrow()); }
+    @Transactional(readOnly = true)
     @GetMapping("/curso/{cursoId}") public List<LicaoDTO> byCurso(@PathVariable Long cursoId){
         return licoes.findByCursoIdOrderByOrdemAsc(cursoId).stream().map(this::toDTO).toList();
     }

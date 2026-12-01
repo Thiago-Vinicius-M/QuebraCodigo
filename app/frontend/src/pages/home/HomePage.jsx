@@ -6,6 +6,7 @@ import Sidebar from "./Sidebar.jsx";
 import ProfileModal from "./ProfileModal.jsx";
 import SettingsModal from "./SettingsModal.jsx";
 import LessonCard from "./LessonCard.jsx";
+import FileiraCards from "./FileiraCards.jsx";
 
 // Duração de ".fade-out"/".zoom-out"/".slide-right-out" em css/animate.css —
 // mesmo delay usado no listener global de saída da index.html original.
@@ -66,6 +67,8 @@ export default function HomePage() {
 
   useEffect(() => {
     document.body.style.zoom = (settings.zoom / 100).toString();
+    // As alturas em svh crescem junto com o zoom; home.css divide por --ui-zoom para a página caber na tela
+    document.body.style.setProperty("--ui-zoom", (settings.zoom / 100).toString());
     document.body.classList.toggle("theme-contrast", settings.theme === "contrast");
     document.body.classList.toggle("glass-off", !settings.glass);
     document.body.classList.toggle("compact-cards", settings.compact);
@@ -135,7 +138,7 @@ export default function HomePage() {
             <section className={`cards-section fade-in${exiting ? " fade-out" : ""}`}>
               <h2 className="zoom-blur delay-1">Jogos</h2>
 
-              <div className="cards-grid">
+              <FileiraCards quantidade={GAMES.length} rotulo="jogos">
                 {GAMES.map((game, i) => (
                   <a
                     key={game.href}
@@ -148,12 +151,12 @@ export default function HomePage() {
                     <p>{game.label}</p>
                   </a>
                 ))}
-              </div>
+              </FileiraCards>
             </section>
 
             <h2 className="zoom-blur delay-2">Cursos</h2>
 
-            <div className="cards-grid">
+            <FileiraCards quantidade={courses.length} rotulo="cursos">
               {courses.map((course, i) => (
                 <a
                   key={course.href}
@@ -166,7 +169,7 @@ export default function HomePage() {
                   <p>{course.label}</p>
                 </a>
               ))}
-            </div>
+            </FileiraCards>
           </main>
         </div>
       </div>
